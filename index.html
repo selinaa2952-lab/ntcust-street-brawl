@@ -324,7 +324,7 @@ CH.forEach(c=>['idle','attack','special','run'].forEach(a=>NAMES.push('c_'+c+'_'
 ITEMS.forEach(i=>NAMES.push('i_'+i));
 const IMG={};
 const PEND={};
-function get(k){return PEND[k]||(PEND[k]=new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src='assets/'+k+(/^bg_/.test(k)?'.jpg':'.png')+'?v=20261212'}))}
+function get(k){return PEND[k]||(PEND[k]=new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src='assets/'+k+(/^bg_/.test(k)?'.jpg':'.png')+'?v=20261212b'}))}
 function loadSet(list,onEach){return Promise.all(list.map(k=>get(k).then(()=>{onEach&&onEach()})))}
 // 先載入標題畫面需要的圖，其餘在背景下載
 const FIRST=['bg_gate','c_japanese_student_idle','c_japanese_student_attack','c_nursing_student_idle','c_nursing_student_attack','c_it_student_idle','c_it_student_attack','c_design_student_idle','c_design_student_attack','c_campus_guard_idle','c_dog_idle','c_prof2_idle','c_delinquent_idle','c_principal_idle','i_student_id_card'];
