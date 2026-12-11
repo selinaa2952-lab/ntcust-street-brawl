@@ -236,6 +236,7 @@ body.lock{overflow:hidden}
  </div>
 </div>
 
+<script src="firebase-config.js"></script>
 <script>
 {
 const W=960,H=540;
@@ -383,7 +384,7 @@ addEventListener('resize',orient);addEventListener('orientationchange',orient);
 let scene='load',paused=false;
 const OV=['ovLoad','ovTitle','ovSign','ovIntro','ovReport','ovEnd','ovBoard','ovPause'];
 function show(id){OV.forEach(o=>$(o).classList.toggle('on',o===id))}
-function go(s){scene=s;paused=false;$('stage').classList.toggle('playing',s==='play');show({title:'ovTitle',sign:'ovSign',intro:'ovIntro',report:'ovReport',end:'ovEnd',board:'ovBoard',play:null}[s]);bgm(s==='play')}
+function go(s){if(s!=='board'&&typeof boardUnsub==='function'){boardUnsub();boardUnsub=null}scene=s;paused=false;$('stage').classList.toggle('playing',s==='play');show({title:'ovTitle',sign:'ovSign',intro:'ovIntro',report:'ovReport',end:'ovEnd',board:'ovBoard',play:null}[s]);bgm(s==='play')}
 function setPause(v){paused=v;$('ovPause').classList.toggle('on',v);if(v)for(const k in K)K[k]=0}
 $('bResume').onclick=()=>setPause(false);
 $('bQuit').onclick=()=>{setPause(false);gameOver(false)};
@@ -734,6 +735,11 @@ $('bAgain').onclick=()=>{$('bStart').click()};
 $('bHome').onclick=()=>go('title');
 
 /* ---------- 排行榜 ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const FBC=window.FB_CONFIG||{};let FB=null,boardUnsub=null;
+const fbReady=(async()=>{if(!FBC.apiKey||!FBC.projectId||window.claude)return;
+ try{const B='https://www.gstatic.com/firebasejs/10.14.1/';const [app,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
+  FB={db:fs.getFirestore(app.initializeApp(FBC)),fs}}catch(e){console.warn('Firebase 載入失敗',e);FB=null}})();
 let DB=null,UID=null,dbReady=null;
 dbReady=(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db'),u=await claude.use('user');if(db&&u){UID=await u.id();if(UID)DB=db}}catch(e){DB=null}})();
 const LK='ntcust_board_v1';
@@ -742,13 +748,28 @@ function localPut(a){try{localStorage.setItem(LK,JSON.stringify(a.slice(0,50)))}
 function clean(r){if(!r||typeof r!=='object')return null;const n=x=>Number.isFinite(+x)?+x:0;return{id:String(r.id||'').slice(0,20),name:String(r.name||'?').slice(0,10),dept:String(r.dept||'').slice(0,10),score:n(r.score),sem:clamp(n(r.sem),0,8),gpa:clamp(n(r.gpa),0,4.3),grad:r.grad?1:0,ts:n(r.ts)}}
 async function saveScore(e){
  const loc=localGet();loc.push(e);loc.sort((a,b)=>b.score-a.score);localPut(loc);
+ await Promise.race([fbReady,wait(6000)]);
+ if(FB){try{const f=FB.fs;await f.setDoc(f.doc(FB.db,'scores',e.id),{name:String(e.name).slice(0,10),dept:String(e.dept).slice(0,10),score:Math.max(0,Math.round(e.score)),sem:Math.round(e.sem),gpa:Number(e.gpa)||0,grad:e.grad?1:0,ts:Math.round(e.ts)})}catch(err){console.warn('分數上傳失敗',err)}return}
  await Promise.race([dbReady,new Promise(r=>setTimeout(r,4000))]);
  if(!DB)return;
  try{const ref=DB.collection('scores').doc(UID),snap=await ref.get();const runs=snap.exists&&Array.isArray(snap.data().runs)?snap.data().runs.map(clean).filter(Boolean):[];
   runs.push(e);runs.sort((a,b)=>b.score-a.score);await ref.set({runs:runs.slice(0,10)})}catch(err){}}
+function renderBoard(all,label){
+ $('bSrc').textContent=label;
+ if(!all.length){$('bTable').innerHTML='<div class="empty">還沒有人報到，成為第一位挑戰者吧！</div>';return}
+ $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>姓名</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
 async function openBoard(){
  go('board');$('bSrc').textContent='讀取中…';$('bTable').innerHTML='';
  let all=localGet().map(clean).filter(Boolean),shared=false;
+ await Promise.race([fbReady,wait(6000)]);
+ if(FB&&scene==='board'){
+  const f=FB.fs,localTop=()=>all.sort((a,b)=>b.score-a.score).slice(0,10);let got=false;
+  const to=setTimeout(()=>{if(!got)renderBoard(localTop(),'線上排行榜連線失敗，先顯示本機紀錄')},10000);
+  if(boardUnsub)boardUnsub();
+  boardUnsub=f.onSnapshot(f.query(f.collection(FB.db,'scores'),f.orderBy('score','desc'),f.limit(10)),snap=>{got=true;clearTimeout(to);
+   renderBoard(snap.docs.map(d=>clean({id:d.id,...d.data()})).filter(Boolean),'全體玩家線上排行榜 ‧ 前 10 名 ‧ 即時更新')},
+   err=>{got=true;clearTimeout(to);console.warn(err);renderBoard(localTop(),'線上排行榜暫時無法讀取，先顯示本機紀錄')});
+  return}
  await Promise.race([dbReady,new Promise(r=>setTimeout(r,3000))]);
  if(DB){try{const snap=await Promise.race([DB.collection('scores').get(),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);shared=true;for(const d of snap.docs){const v=d.data();if(Array.isArray(v.runs))all.push(...v.runs.map(clean).filter(Boolean))}}catch(e){}}
  const seen=new Set();all=all.filter(r=>{const k=r.id||r.name+r.ts;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.score-a.score).slice(0,10);
