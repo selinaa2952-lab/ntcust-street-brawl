@@ -662,7 +662,7 @@ function updPlayer(dt){
  else if(p.state==='down'||p.state==='dead'){
   p.z+=p.vz*dt;p.vz-=900*dt;p.x+=p.vx*dt;p.vx*=.92;if(p.z<=0){p.z=0;p.vz=0;p.vx*=.6}
   if(p.state==='down'&&p.t>.9){p.state='idle';p.inv=.9}
-  if(p.state==='dead'&&p.t>1.6)loseLife(p)
+  if(p.state==='dead'&&p.t>1.6){loseLife(p);if(!st)return}
  }
  p.y=clamp(p.y,st.floor[0],st.floor[1]);p.x=clamp(p.x,Math.max(30,cam+30),Math.min(st.worldW-30,cam+W-30))}
 function attack(){const p=pl;p.combo=(st.time-p.lastAtk<.5)?p.combo+1:1;p.lastAtk=st.time;p.state='attack';p.t=0;p.hitDone=0;SFX.swing()}
