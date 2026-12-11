@@ -420,11 +420,11 @@ function mkPlayer(){const c=PC[run.pc],f=FR(c.key);return{pc:run.pc,f,sc:128/f.i
 function startStage(){
  const i=run.sem,s=SEMS[i];
  const bgW=W;
- const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++)a.push(i>=1&&k%3===2?'ta':Math.random()<.22?'thug':'guard');return a};
- waves.push(mix(1+Math.floor(i/3)));
+ const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++){const r=Math.random();a.push(i>=1&&r<.28?'ta':r>(i>=3?.72:.8)?'thug':'guard')}return a};
+ waves.push(mix(2));
  st0mix=mix;
  st={i,s,bg:s.bg,worldW:bgW,floor:FLOOR[s.bg]||FLOOR_D,waves,wi:-1,queue:[],spawnT:0,waveDelay:1.2,en:[],pr:[],it:[],fx:[],time:0,combo:0,comboT:0,
-  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:R(4,6),cap:2+Math.floor(i/3),clearT:0,thugT:R(10,16),banner:{txt:s.t+' 開學！',t:2.2},shake:0,slow:0,bossLine:0};
+  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(4,2+Math.floor(i/3)),phase:0,mko:0,need:5+i,warnT:0,clearT:0,thugT:R(10,16),banner:{txt:s.t+' 開學！',t:2.2},shake:0,slow:0,bossLine:0};
  pl=mkPlayer();pl.y=(st.floor[0]+st.floor[1])/2;cam=0;
  go('play')}
 function floorY(){return R(st.floor[0]+6,st.floor[1]-6)}
@@ -454,7 +454,7 @@ function hurtEnemy(e,dmg,dir,kd){
  kd?SFX.heavy():SFX.hit();return 1}
 function down(e,dir,m){e.state='down';e.t=0;e.vz=260*m;e.vx=dir*220*m;e.z=Math.max(e.z,1)}
 function kill(e,dir){
- e.dead=1;down(e,dir,1.2);st.stats.ko++;addPts(e.d.pts);SFX.ko();
+ e.dead=1;down(e,dir,1.2);st.stats.ko++;if(!e.d.boss)st.mko++;addPts(e.d.pts);SFX.ko();
  fx('txt',e.x,e.y-e.d.h-30,e.d.boss?'當掉你！？不，是你過了！':'K.O.');
  if(e.d.boss){st.slow=1.2;st.shake=.5;dropItem(e.x,e.y,'yichong_fried_chicken')}
  else if(Math.random()<.32){const r=Math.random();dropItem(e.x,e.y,r<.33?'yichong_bubble_tea':r<.48?'yichong_fried_chicken':r<.66?'ntcust_textbook':r<.76?'blue_white_slippers':r<.84?'campus_bicycle':r<.97?['design_triangle_ruler','it_circuit_board','nursing_first_aid_kit'][RI(0,2)]:'student_id_card')}}
@@ -479,17 +479,28 @@ function update(dt){
  if((st.comboT-=dt)<=0)st.combo=0;
  updPlayer(dt);if(!st)return;
  // 波次
- if(st.wi<0){if((st.waveDelay-=dt)<=0){st.wi=0;spawn(st.s.boss,1);st.queue=[...st.waves[0]];st.spawnT=1.2;st.banner={txt:'打倒 '+st.boss.name+' 就過關！',t:2};SFX.sp()}}
+ if(st.wi<0){if((st.waveDelay-=dt)<=0){st.wi=0;st.queue=[...st.waves[0]];st.spawnT=.3;st.banner={txt:'先打倒 '+st.need+' 個雜兵！',t:1.8}}}
  else if(!st.clearT){
   const minions=st.en.filter(e=>!e.dead&&!e.d.boss).length;
-  if(st.queue.length&&(st.spawnT-=dt)<=0){spawn(st.queue.shift());st.spawnT=.9}
-  if(!st.queue.length&&minions<st.cap&&(st.reinT-=dt)<=0){st.queue.push(st0mix(1)[0]);st.reinT=R(5,8)}
+  if(st.phase===0){
+   if(st.mko>=st.need){st.phase=1;st.warnT=2;st.queue=[];st.banner={txt:'警告！魔王來襲',t:2};SFX.sp();st.shake=.3}
+   else{
+    if(st.queue.length&&(st.spawnT-=dt)<=0){spawn(st.queue.shift());st.spawnT=.9}
+    const left=st.need-st.mko-minions-st.queue.length;
+    if(left>0&&minions+st.queue.length<st.cap&&(st.reinT-=dt)<=0){st.queue.push(st0mix(1)[0]);st.reinT=R(1.2,2.6)}
+   }
+  }else if(st.phase===1){
+   if((st.warnT-=dt)<=0){st.phase=2;spawn(st.s.boss,1);st.banner={txt:'打倒 '+st.boss.name+' 就過關！',t:2};st.reinT=R(6,9)}
+  }else{
+   if(st.queue.length&&(st.spawnT-=dt)<=0){spawn(st.queue.shift());st.spawnT=.9}
+   if(!st.queue.length&&minions<Math.max(1,st.cap-2)&&(st.reinT-=dt)<=0){st.queue.push(st0mix(1)[0]);st.reinT=R(7,11)}
+  }
  }
  if(st.boss&&st.boss.dead&&!st.clearT&&pl.state!=='dead'){st.clearT=.001;SFX.clear();st.banner={txt:'學期結束！PASS',t:3};st.queue=[];
   for(const e of st.en)if(!e.dead){e.dead=1;e.flee=1;e.t=0;e.state='enter';e.face=e.x<pl.x?-1:1;fx('txt',e.x,e.y-e.d.h-20,'快逃啊！')}}
  if(st.clearT){st.clearT+=dt;if(st.clearT>2.8){finishStage();return}}
  // 混混亂入
- if(!st.clearT&&st.wi>=0&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>e.kind==='thug'&&!e.dead).length<2){spawn('thug');st.banner={txt:'一中街混混亂入！',t:1.3}}}
+ if(!st.clearT&&st.wi>=0&&st.phase!==1&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>e.kind==='thug'&&!e.dead).length<2){spawn('thug');st.banner={txt:'一中街混混亂入！',t:1.3}}}
  // 敵人
  let tokens=st.en.filter(e=>!e.dead&&['windup','attack','throw','charge','chargeW'].includes(e.state)).length;
  for(const e of st.en){updEnemy(e,dt,tokens);if(e.state==='windup'&&e.t===0)tokens++}
@@ -664,7 +675,9 @@ function drawHUD(){
  if(pl.atkUp>0)txt('攻擊UP '+Math.ceil(pl.atkUp),330,90,12,'#ff9ab0','right');
  if(pl.spdUp>0)txt('加速 '+Math.ceil(pl.spdUp),pl.atkUp>0?250:330,90,12,'#9ae0ff','right');
  // 中央
- txt(st.s.t,W/2,36,24,'#fff');txt(st.boss?'目標：打倒 '+st.boss.name:'魔王即將登場…',W/2,58,14,'#ffd9b0',undefined,undefined,undefined,700);
+ txt(st.s.t,W/2,36,24,'#fff');if(st.phase===0){const k=Math.min(st.mko,st.need);txt('清除雜兵 '+k+' / '+st.need+'　之後魔王登場',W/2,58,14,'#ffd9b0',undefined,undefined,undefined,700);bar(W/2-110,66,220,6,k/st.need,'#ffc23a')}
+ else if(st.phase===1){if(Math.floor(st.warnT*6)%2){cx.fillStyle='rgba(255,30,50,.18)';cx.fillRect(0,0,W,H)}txt('魔王即將登場！',W/2,58,15,'#ff6a6a',undefined,undefined,undefined,900)}
+ else txt('目標：打倒 '+(st.boss?st.boss.name:''),W/2,58,14,'#ffd9b0',undefined,undefined,undefined,700);
  // 右
  txt(String(run.total+st.stats.points).padStart(7,'0'),W-16,40,20,'#ffe14a','right',undefined,'"Press Start 2P"',400);
  txt('累積分數',W-16,62,13,'#ffd9b0','right',undefined,undefined,700);
@@ -694,7 +707,7 @@ function renderTitle(dt){tt+=dt;cx.drawImage(IMG.bg_gate,0,0,W,H);cx.fillStyle='
 
 /* ---------- 結算 ---------- */
 function finishStage(){
- const s=st.stats,i=st.i,par=80+i*14,t=Math.round(st.time);
+ const s=st.stats,i=st.i,par=70+st.need*9+i*10,t=Math.round(st.time);
  const bTime=Math.max(0,Math.round((par-t)*30)),bHp=Math.round(pl.hp)*10,bNo=s.dmg===0?3000:0,bCombo=s.maxCombo*50;
  const mainS=Math.round(clamp(100-s.dmg*.3-Math.max(0,t-par)*.22+Math.min(6,s.maxCombo/3),60,100));
  const peS=Math.round(clamp(60+s.ko*2.5+s.maxCombo*.8,60,100));
