@@ -1058,6 +1058,8 @@ function guestUpdate(dt){
 const SFXRAW={...SFX};for(const k of Object.keys(SFX))SFX[k]=()=>{SFXRAW[k]();if(MODE==='host'&&scene==='play'&&NET.sfxq.length<20)NET.sfxq.push(k)};
 addEventListener('pagehide',()=>{if(NET.on)netLeave()});
 
+// 唯讀狀態（給測試用）
+window.__ntcust=Object.freeze({state:()=>({scene,mode:MODE,room:NET.code,peer:!!NET.peer,paused,sem:run?run.sem:-1,lives:run?run.lives:-1,en:st?st.en.length:0,boss:!!(st&&st.boss),pls:pls.map(p=>[Math.round(p.x),Math.round(p.y),p.state,Math.round(p.hp)])})});
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),spReady=false;
 function loop(n){
