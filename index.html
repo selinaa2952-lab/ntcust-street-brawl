@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#140b08">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="中科大快打">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>中科大街頭快打</title>
 <meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲。玩家先新生報到輸入名字並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +115,11 @@ kbd{font:12px "Press Start 2P",monospace;background:#2a160c;border:1px solid #6b
 .bezel:fullscreen .stage,.bezel.fs .stage{width:min(100%,calc((100dvh - 64px)*16/9));flex:none}
 .bezel:fullscreen .bar,.bezel.fs .bar{width:min(100%,calc((100dvh - 64px)*16/9))}
 .bezel:fullscreen .keys,.bezel.fs .keys{display:none}
+.touch .bezel:fullscreen,.touch .bezel.fs{padding:0;background:#000}
+.mfs{display:none;position:absolute;right:1.4%;top:2.4%;z-index:6;min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid #ff7a1a;background:#140b08e0;color:#ffd9b0;font:700 14px "Noto Sans TC",sans-serif}
+.touch .mfs{display:block}.touch.isfs .mfs,.touch.standalone .mfs,.touch .stage.playing .mfs{display:none}
+.toast{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:7;max-width:86%;background:#140b08f2;color:#fff3e4;border:2px solid #ff7a1a;border-radius:14px;padding:12px 16px;font:500 max(13px,1.6cqw)/1.5 "Noto Sans TC",sans-serif;text-align:center;display:none}
+.toast.on{display:block}.toast b{color:#ffc25a}
 body.lock{overflow:hidden}
 .tog{background:#2a160c;color:#ffd9b0;border:1px solid #6b3a1c;border-radius:8px;padding:6px 12px;min-height:40px}
 /* 觸控 */
@@ -207,6 +220,8 @@ body.lock{overflow:hidden}
     </div>
    </div>
 
+   <button class="mfs" id="mFs">⛶ 全螢幕</button>
+   <div class="toast" id="toast" role="status"></div>
    <div class="ov dim" id="ovPause">
     <h2 class="sem">暫停</h2>
     <div class="row"><button class="btn" id="bResume">繼續</button><button class="btn alt" id="bQuit">休學（結束）</button></div>
@@ -298,15 +313,36 @@ const MEL=[76,0,79,76,74,0,72,74,76,0,72,0,69,0,0,0,72,0,74,76,79,0,81,79,76,0,7
 const BAS=[45,45,57,45,43,43,55,43,41,41,53,41,40,40,52,40];
 function bgm(on){clearInterval(bgmT);bgmT=null;if(!on)return;bgmT=setInterval(()=>{if(!AC||muted||scene!=='play'||paused)return;const m=MEL[bgmStep%32],b=BAS[(bgmStep>>1)%16];const hz=n=>440*2**((n-69)/12);if(m)tone(hz(m),.12,'square',.025);if(bgmStep%2===0)tone(hz(b),.2,'triangle',.05);bgmStep++},125)}
 const bez=document.querySelector('.bezel'),bFs=$('bFs');
+const TOUCH=document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
+if(STANDALONE)document.body.classList.add('standalone');
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function fsUI(){const on=!!fsEl()||bez.classList.contains('fs');bFs.textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕';bFs.setAttribute('aria-pressed',on);document.body.classList.toggle('lock',on)}
+const fsTarget=()=>TOUCH?document.documentElement:bez;
+const canFS=()=>{const el=fsTarget();return !!(el.requestFullscreen||el.webkitRequestFullscreen)&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled)};
+let toastT=null;
+function toast(html,ms=6000){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+$('toast').onclick=()=>$('toast').classList.remove('on');
+function fsUI(){const on=!!fsEl()||bez.classList.contains('fs');bFs.textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕';bFs.setAttribute('aria-pressed',on);document.body.classList.toggle('lock',on);document.body.classList.toggle('isfs',on);$('tFs').textContent=on?'✕':'⛶'}
 function pseudo(on){bez.classList.toggle('fs',on);fsUI()}
-bFs.onclick=async()=>{ac();
+async function enterFS(){
+ const el=fsTarget(),req=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(req&&canFS()){try{await req.call(el,{navigationUI:'hide'});try{await screen.orientation.lock('landscape')}catch(e){}return true}catch(e){}}
+ return false}
+function iosHint(){toast('iPhone 的 Safari 不支援網頁全螢幕。<br>請點 Safari 的 <b>分享</b>（方框加向上箭頭）→ <b>加入主畫面</b>，從主畫面的「中科大快打」圖示開啟，就是全螢幕。',9000)}
+async function toggleFS(){ac();
  if(bez.classList.contains('fs')){pseudo(false);return}
  if(fsEl()){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
- const req=bez.requestFullscreen||bez.webkitRequestFullscreen;
- if(req){try{await req.call(bez);try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){pseudo(true)}}else pseudo(true);
- bFs.blur()};
+ if(await enterFS())return;
+ if(TOUCH){if(IOS&&!STANDALONE)iosHint();else toast('這個瀏覽器不支援全螢幕，畫面已盡量放到最大。',4000)}
+ else pseudo(true)}
+bFs.onclick=()=>{toggleFS();bFs.blur()};
+$('mFs').onclick=()=>toggleFS();
+// 手機：第一次點擊、按「新生報到」「開始上課」時自動進入全螢幕
+let fsAsked=false;
+function autoFS(){if(!TOUCH||STANDALONE||fsEl())return;if(canFS())enterFS();else if(IOS&&!fsAsked){fsAsked=true;setTimeout(iosHint,400)}}
+document.addEventListener('pointerup',function once(){document.removeEventListener('pointerup',once,true);autoFS()},true);
+['bStart','bGo'].forEach(id=>$(id).addEventListener('click',autoFS));
 document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='音效：'+(muted?'關':'開')};
 
@@ -337,7 +373,7 @@ const jend=e=>{if(e.pointerId!==jid)return;jid=null;jset(0,0);jb.style.opacity=.
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
 $('tPause').onclick=()=>setPause(true);
 $('tMute').onclick=()=>{$('bMute').click();$('tMute').style.opacity=muted?.45:1};
-$('tFs').onclick=()=>$('bFs').click();
+$('tFs').onclick=()=>toggleFS();
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#tc'))e.preventDefault()});
 const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
 function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused)setPause(true)}
