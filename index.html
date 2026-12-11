@@ -15,7 +15,9 @@
 <meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲。玩家先新生報到輸入名字並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: 熱血、吵鬧、街機。 IDEA: 一台放在一中街夾娃娃店旁的街機框體。
    PICTURE: 遊戲畫面本身（三民路校門口夕陽像素背景）。
@@ -253,7 +255,16 @@ const NAMES=[...BGS.map(b=>'bg_'+b),'c_thug_idle'];
 CH.forEach(c=>['idle','attack','special','run'].forEach(a=>NAMES.push('c_'+c+'_'+a)));
 ITEMS.forEach(i=>NAMES.push('i_'+i));
 const IMG={};
-function load(){let n=0;return Promise.all(NAMES.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;done()};i.onerror=done;function done(){n++;$('loadPct').textContent=Math.round(n/NAMES.length*100)+'%';r()}i.src='assets/'+k+(/^bg_/.test(k)?'.jpg':'.png')})))}
+const PEND={};
+function get(k){return PEND[k]||(PEND[k]=new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src='assets/'+k+(/^bg_/.test(k)?'.jpg':'.png')}))}
+function loadSet(list,onEach){return Promise.all(list.map(k=>get(k).then(()=>{onEach&&onEach()})))}
+// 先載入標題畫面需要的圖，其餘在背景下載
+const FIRST=['bg_gate','c_japanese_student_idle','c_japanese_student_attack','c_nursing_student_idle','c_nursing_student_attack','c_it_student_idle','c_it_student_attack','c_design_student_idle','c_design_student_attack','c_campus_guard_idle','c_dog_idle','c_prof2_idle','c_delinquent_idle','c_principal_idle','i_student_id_card'];
+let ALL_READY=false,firstN=0;
+function load(){return loadSet(FIRST,()=>{firstN++;$('loadPct').textContent=Math.round(firstN/FIRST.length*100)+'%'})}
+function stageNeeds(i){const s=SEMS[i],b=s.boss==='prof'?'prof'+(s.p+1):s.boss==='gboss'?'campus_guard':'principal',me=PC[run?run.pc:pick].key;
+ return ['bg_'+s.bg,'c_thug_idle',...ITEMS.map(x=>'i_'+x),...['idle','attack','special','run'].flatMap(a=>[me,b,'delinquent','dog','volley','professor_typeA','jipai','slipper'].map(c=>'c_'+c+'_'+a))].filter(k=>NAMES.includes(k))}
+let allP=null;function loadRest(){if(!allP)allP=loadSet(stageNeeds(0)).then(()=>loadSet(NAMES)).then(()=>{ALL_READY=true});return allP}
 const WH=new Map();
 function white(img,col='#fff'){const k=img.src+col;let c=WH.get(k);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);WH.set(k,c)}return c}
 function FR(key){if(key==='thug'){const i=IMG.c_thug_idle;return{idle:i,attack:i,special:i,run:i}}const g=a=>IMG['c_'+key+'_'+a]||IMG['c_'+key+'_idle'];return{idle:g('idle'),attack:g('attack'),special:g('special'),run:g('run')}}
@@ -417,7 +428,7 @@ function openIntro(){
  if(s.boss==='prof'){const p=PROF[s.p];$('iImg').src='assets/'+p.img+'.png';$('iDesc').dataset.loc=s.loc;$('iTag').textContent='必修 ‧ '+p.dept;$('iName').textContent=p.course+'｜'+p.name;$('iDesc').textContent='地點：'+s.loc+'。'+p.line+' 打倒老師就過關！'}
  else{$('iImg').src=s.boss==='gboss'?'assets/c_campus_guard_special.png':'assets/c_principal_special.png';$('iTag').textContent=s.boss==='gboss'?'新生必修':'畢業門檻';$('iName').textContent=s.course+'｜'+s.teacher;$('iDesc').textContent='地點：'+s.loc+'。'+s.desc}
  go('intro');setTimeout(()=>$('bGo').focus(),50)}
-$('bGo').onclick=()=>{ac();startStage()};
+$('bGo').onclick=async()=>{ac();const need=stageNeeds(run.sem);if(!need.every(k=>IMG[k])){const b=$('bGo');b.disabled=true;b.textContent='素材載入中…';loadRest();await loadSet(need);b.disabled=false;b.textContent='開始上課 ▶'}startStage()};
 
 /* ---------- 關卡 ---------- */
 let st=null,pl=null,cam=0,st0mix=null;
@@ -812,7 +823,7 @@ function loop(n){
  else if(IMG.bg_gate)renderTitle(dt);
  requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='play')setPause(true)});
-Promise.all([load(),document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0]).then(()=>{go('title');requestAnimationFrame(loop)});
+Promise.all([load(),Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0,new Promise(r=>setTimeout(r,2500))])]).then(()=>{go('title');requestAnimationFrame(loop);loadRest()});
 }
 </script>
 </body>
