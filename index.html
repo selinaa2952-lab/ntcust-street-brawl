@@ -253,7 +253,7 @@ const NAMES=[...BGS.map(b=>'bg_'+b),'c_thug_idle'];
 CH.forEach(c=>['idle','attack','special','run'].forEach(a=>NAMES.push('c_'+c+'_'+a)));
 ITEMS.forEach(i=>NAMES.push('i_'+i));
 const IMG={};
-function load(){let n=0;return Promise.all(NAMES.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;done()};i.onerror=done;function done(){n++;$('loadPct').textContent=Math.round(n/NAMES.length*100)+'%';r()}i.src='assets/'+k+(/^bg_(?!gate)/.test(k)?'.jpg':'.png')})))}
+function load(){let n=0;return Promise.all(NAMES.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;done()};i.onerror=done;function done(){n++;$('loadPct').textContent=Math.round(n/NAMES.length*100)+'%';r()}i.src='assets/'+k+(/^bg_/.test(k)?'.jpg':'.png')})))}
 const WH=new Map();
 function white(img,col='#fff'){const k=img.src+col;let c=WH.get(k);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);WH.set(k,c)}return c}
 function FR(key){if(key==='thug'){const i=IMG.c_thug_idle;return{idle:i,attack:i,special:i,run:i}}const g=a=>IMG['c_'+key+'_'+a]||IMG['c_'+key+'_idle'];return{idle:g('idle'),attack:g('attack'),special:g('special'),run:g('run')}}
@@ -587,7 +587,7 @@ function updEnemy(e,dt,tokens){
  if(e.flee){e.x+=e.face*260*dt;e.moving=1;e.alpha=Math.max(0,1-e.t);return}
  if(e.state==='down'){e.z+=e.vz*dt;e.vz-=900*dt;e.x+=e.vx*dt;e.vx*=.93;if(!e.dead)e.x=clamp(e.x,cam+16,cam+W-16);if(e.z<=0){if(e.vz<-120&&!e.bounced){e.bounced=1;e.vz=110;fx('dust',e.x,e.y)}else{e.z=0;e.vz=0}}
   if(!e.dead&&e.t>1.05){e.state='chase';e.t=0;e.bounced=0;e.inv=.4;e.cd=R(.5,1)}return}
- if(e.state==='hurt'){if(e.t>.32){e.state='chase';e.t=0}return}
+ if(e.state==='hurt'){e.x=clamp(e.x,cam+16,cam+W-16);if(e.t>.32){e.state='chase';e.t=0}return}
  if(p.state==='dead'||st.clearT){e.state='chase';if(ad<160){e.x-=Math.sign(dx)*40*dt}return}
  // boss 階段
  if(e.kind==='principal'&&e.phase<2&&e.hp<e.max*(e.phase?.25:.55)){e.phase++;spawn('ta',-1);spawn(e.phase>1?'volley':'ta',1)}
