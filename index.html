@@ -414,7 +414,11 @@ async function enterFS(){
  const el=fsTarget(),req=el.requestFullscreen||el.webkitRequestFullscreen;
  if(req&&canFS()){try{await req.call(el,{navigationUI:'hide'});try{await screen.orientation.lock('landscape')}catch(e){}return true}catch(e){}}
  return false}
-function iosHint(){toast('iPhone 的 Safari 不支援網頁全螢幕。<br>請點 Safari 的 <b>分享</b>（方框加向上箭頭）→ <b>加入主畫面</b>，從主畫面的「中科大快打」圖示開啟，就是全螢幕。',9000)}
+function iosHint(){const ua=navigator.userAgent,end='，從主畫面的「中科大快打」圖示開啟，就是全螢幕。';let m;
+if(/CriOS/.test(ua))m='iPhone 的 Chrome 不支援網頁全螢幕。<br>請點網址列右邊的 <b>分享</b>（方框加向上箭頭）→ <b>加入主畫面</b>'+end;
+else if(/FxiOS|EdgiOS/.test(ua))m='iPhone 的瀏覽器不支援網頁全螢幕。<br>請在瀏覽器選單找到 <b>分享</b> → <b>加入主畫面</b>'+end;
+else m='iPhone 的 Safari 不支援網頁全螢幕。<br>請點下方工具列的 <b>分享</b>（方框加向上箭頭）→ <b>加入主畫面</b>'+end;
+toast(m,9000)}
 async function toggleFS(){ac();
  if(bez.classList.contains('fs')){pseudo(false);return}
  if(fsEl()){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
