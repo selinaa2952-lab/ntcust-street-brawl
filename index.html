@@ -246,7 +246,7 @@ const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), clamp=(v,a
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- 素材 ---------- */
-const CH=['japanese_student','nursing_student','it_student','design_student','campus_guard','professor_typeA','delinquent','volley','dog','prof1','prof2','prof3','prof4','prof5','prof6','principal'];
+const CH=['japanese_student','nursing_student','it_student','design_student','campus_guard','professor_typeA','delinquent','volley','dog','jipai','slipper','prof1','prof2','prof3','prof4','prof5','prof6','principal'];
 const ITEMS=['yichong_bubble_tea','yichong_fried_chicken','blue_white_slippers','ntcust_textbook','student_id_card','design_triangle_ruler','nursing_first_aid_kit','campus_bicycle','it_circuit_board','traffic_cone'];
 const BGS=['gate','honglou','design','zhongzheng','library','yizhong','track'];
 const NAMES=[...BGS.map(b=>'bg_'+b),'c_thug_idle'];
@@ -288,6 +288,8 @@ const EN={
  thug:{f:'thug',h:126,hp:44,dmg:7,spd:140,pts:120,reach:64,name:'一中街混混',nat:-1},
  delinquent:{f:'delinquent',h:130,hp:58,dmg:9,spd:115,pts:130,reach:92,name:'不良少年'},
  volley:{f:'volley',h:126,hp:48,dmg:7,spd:95,pts:140,reach:66,ranged:'ball',name:'排球隊員'},
+ jipai:{f:'jipai',h:128,hp:130,dmg:10,spd:150,pts:1500,reach:84,egg:1,charger:1,name:'爆辣雞排'},
+ slipper:{f:'slipper',h:132,hp:130,dmg:10,spd:150,pts:1500,reach:90,egg:1,charger:1,name:'藍白拖'},
  dog:{f:'dog',h:84,hp:32,dmg:6,spd:178,pts:90,reach:74,name:'校園流浪狗'},
  ta:{f:'professor_typeA',h:126,hp:62,dmg:8,spd:85,pts:150,reach:72,ranged:'i_ntcust_textbook',name:'代課老師'},
  gboss:{f:'campus_guard',h:168,hp:300,dmg:12,spd:110,pts:1000,reach:98,boss:1,name:'警衛隊長 王伯'},
@@ -383,6 +385,7 @@ const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
 function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused)setPause(true)}
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
 
+const EGG_FORCE=false;
 /* ---------- 畫面切換 ---------- */
 let scene='load',paused=false;
 const OV=['ovLoad','ovTitle','ovSign','ovIntro','ovReport','ovEnd','ovBoard','ovPause'];
@@ -429,7 +432,7 @@ function startStage(){
  waves.push(mix(2));
  st0mix=mix;
  st={i,s,bg:s.bg,worldW:bgW,floor:FLOOR[s.bg]||FLOOR_D,waves,wi:-1,queue:[],spawnT:0,waveDelay:1.2,en:[],pr:[],it:[],fx:[],time:0,combo:0,comboT:0,
-  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(4,2+Math.floor(i/3)),phase:0,mko:0,need:5+i,warnT:0,clearT:0,thugT:R(10,16),banner:{txt:s.t+' 開學！',t:2.2},shake:0,slow:0,bossLine:0};
+  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(4,2+Math.floor(i/3)),phase:0,mko:0,need:5+i,warnT:0,eggT:R(9,22),eggDone:0,clearT:0,thugT:R(10,16),banner:{txt:s.t+' 開學！',t:2.2},shake:0,slow:0,bossLine:0};
  pl=mkPlayer();pl.y=(st.floor[0]+st.floor[1])/2;cam=0;
  go('play')}
 function floorY(){return R(st.floor[0]+6,st.floor[1]-6)}
@@ -462,6 +465,9 @@ function kill(e,dir){
  e.dead=1;down(e,dir,1.2);st.stats.ko++;if(!e.d.boss)st.mko++;addPts(e.d.pts);SFX.ko();
  fx('txt',e.x,e.y-e.d.h-30,e.d.boss?'當掉你！？不，是你過了！':'K.O.');
  if(e.d.boss){st.slow=1.2;st.shake=.5;dropItem(e.x,e.y,'yichong_fried_chicken')}
+ else if(e.d.egg){st.slow=.6;st.shake=.35;SFX.clear();st.banner={txt:'打倒彩蛋 '+e.d.name+'！+'+e.d.pts,t:1.8};
+  if(e.kind==='jipai'){for(let k=-1;k<=1;k++)dropItem(e.x+k*46,e.y+R(-8,8),'yichong_fried_chicken')}
+  else{dropItem(e.x-26,e.y,'student_id_card');dropItem(e.x+26,e.y,'blue_white_slippers')}}
  else if(Math.random()<.32){const r=Math.random();dropItem(e.x,e.y,r<.33?'yichong_bubble_tea':r<.48?'yichong_fried_chicken':r<.66?'ntcust_textbook':r<.76?'blue_white_slippers':r<.84?'campus_bicycle':r<.97?['design_triangle_ruler','it_circuit_board','nursing_first_aid_kit'][RI(0,2)]:'student_id_card')}}
 function dropItem(x,y,k){st.it.push({k,x:clamp(x,cam+40,cam+W-40),y:clamp(y,st.floor[0]+8,st.floor[1]-4),t:0,life:12})}
 function addPts(n){st.stats.points+=n}
@@ -486,7 +492,7 @@ function update(dt){
  // 波次
  if(st.wi<0){if((st.waveDelay-=dt)<=0){st.wi=0;st.queue=[...st.waves[0]];st.spawnT=.3;st.banner={txt:'先打倒 '+st.need+' 個雜兵！',t:1.8}}}
  else if(!st.clearT){
-  const minions=st.en.filter(e=>!e.dead&&!e.d.boss).length;
+  const minions=st.en.filter(e=>!e.dead&&!e.d.boss&&!e.d.egg).length;
   if(st.phase===0){
    if(st.mko>=st.need){st.phase=1;st.warnT=2;st.queue=[];st.banner={txt:'警告！魔王來襲',t:2};SFX.sp();st.shake=.3}
    else{
@@ -504,6 +510,8 @@ function update(dt){
  if(st.boss&&st.boss.dead&&!st.clearT&&pl.state!=='dead'){st.clearT=.001;SFX.clear();st.banner={txt:'學期結束！PASS',t:3};st.queue=[];
   for(const e of st.en)if(!e.dead){e.dead=1;e.flee=1;e.t=0;e.state='enter';e.face=e.x<pl.x?-1:1;fx('txt',e.x,e.y-e.d.h-20,'快逃啊！')}}
  if(st.clearT){st.clearT+=dt;if(st.clearT>2.8){finishStage();return}}
+ // 彩蛋角色
+ if(!st.eggDone&&st.wi>=0&&!st.clearT&&st.phase!==1&&(st.eggT-=dt)<=0){st.eggDone=1;if(Math.random()<.3||EGG_FORCE){const k=Math.random()<.5?'jipai':'slipper';spawn(k);st.banner={txt:'彩蛋出現！'+EN[k].name,t:1.8};SFX.item();st.shake=.2}}
  // 混混亂入
  if(!st.clearT&&st.wi>=0&&st.phase!==1&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>!e.dead&&!e.d.boss).length<st.cap+1){const ev=[['thug','一中街混混亂入！'],['dog','流浪狗衝進校園！'],['delinquent','不良少年來找碴！']][RI(0,2)];spawn(ev[0]);st.banner={txt:ev[1],t:1.3}}}
  // 敵人
@@ -577,7 +585,7 @@ function updEnemy(e,dt,tokens){
  const p=pl,dx=p.x-e.x,dy=p.y-e.y,ad=Math.abs(dx),d=e.d;
  const face=()=>{if(Math.abs(dx)>4)e.face=Math.sign(dx)};
  if(e.flee){e.x+=e.face*260*dt;e.moving=1;e.alpha=Math.max(0,1-e.t);return}
- if(e.state==='down'){e.z+=e.vz*dt;e.vz-=900*dt;e.x+=e.vx*dt;e.vx*=.93;if(e.z<=0){if(e.vz<-120&&!e.bounced){e.bounced=1;e.vz=110;fx('dust',e.x,e.y)}else{e.z=0;e.vz=0}}
+ if(e.state==='down'){e.z+=e.vz*dt;e.vz-=900*dt;e.x+=e.vx*dt;e.vx*=.93;if(!e.dead)e.x=clamp(e.x,cam+16,cam+W-16);if(e.z<=0){if(e.vz<-120&&!e.bounced){e.bounced=1;e.vz=110;fx('dust',e.x,e.y)}else{e.z=0;e.vz=0}}
   if(!e.dead&&e.t>1.05){e.state='chase';e.t=0;e.bounced=0;e.inv=.4;e.cd=R(.5,1)}return}
  if(e.state==='hurt'){if(e.t>.32){e.state='chase';e.t=0}return}
  if(p.state==='dead'||st.clearT){e.state='chase';if(ad<160){e.x-=Math.sign(dx)*40*dt}return}
@@ -590,12 +598,12 @@ function updEnemy(e,dt,tokens){
   face();
   const engaged=tokens<2||e.d.boss;
   const want=engaged?d.reach*.78:170+Math.abs(e.slot)*60;
-  const tx=p.x-Math.sign(dx||1)*want,ty=p.y+(engaged?0:e.slot*30);
+  let tx=p.x-Math.sign(dx||1)*want;if(tx<cam+40||tx>cam+W-40)tx=p.x+Math.sign(dx||1)*want;tx=clamp(tx,cam+40,cam+W-40);const ty=p.y+(engaged?0:e.slot*30);
   const mx=tx-e.x,my=ty-e.y,sp=d.spd*(e.kind==='thug'?1:.9);
   if(Math.abs(mx)>6)e.x+=Math.sign(mx)*Math.min(Math.abs(mx),sp*dt*1.2);
   if(Math.abs(my)>4)e.y+=Math.sign(my)*Math.min(Math.abs(my),sp*.6*dt);
   e.moving=Math.abs(mx)>6||Math.abs(my)>4;
-  if(d.boss&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(4.5,7);break}
+  if((d.boss||d.charger)&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(4.5,7);break}
   if(e.proj&&e.cd<=0&&ad>150&&ad<560&&Math.abs(dy)<30&&(tokens<3||d.boss)){e.state='throw';e.t=0;break}
   if(engaged&&e.cd<=0&&ad<d.reach+8&&Math.abs(dy)<22){e.state='windup';e.t=0}
   break}
@@ -605,11 +613,11 @@ function updEnemy(e,dt,tokens){
  case 'throw':face();if(e.t>.45&&!e.hitDone){e.hitDone=1;const n=e.kind==='principal'?3:1;for(let k=0;k<n;k++)st.pr.push({own:'e',x:e.x+e.face*40,y:e.y+(k-(n-1)/2)*34,vx:e.face*(e.kind==='principal'?300:340),dmg:Math.round(e.dmg*.8),life:3,r:0,img:e.proj});SFX.swing()}
   if(e.t>.75){e.state='chase';e.t=0;e.hitDone=0;e.cd=R(1.6,2.8)}break;
  case 'chargeW':face();if(e.t>.65){e.state='charge';e.t=0;e.hitDone=0;e.cvx=e.face*430;st.shake=.1}break;
- case 'charge':e.x+=e.cvx*dt;if(Math.random()<.4)fx('dust',e.x-e.face*30,e.y);
+ case 'charge':e.x+=e.cvx*dt;if(Math.random()<.4)fx(e.kind==='jipai'?'spark':'dust',e.x-e.face*30,e.y-(e.kind==='jipai'?50:0));
   if(!e.hitDone&&Math.abs(p.x-e.x)<55&&Math.abs(dy)<30){e.hitDone=1;hurtPlayer(e.dmg+4,Math.sign(e.cvx),1)}
   if(e.t>.75||e.x<cam+20||e.x>cam+W-20){e.state='chase';e.t=0;e.cd=R(.8,1.4)}break}
  e.y=clamp(e.y,st.floor[0],st.floor[1]);
- if(e.state!=='enter')e.x=clamp(e.x,cam-40,cam+W+40)}
+ if(e.state!=='enter')e.x=clamp(e.x,cam+24,cam+W-24)}
 
 /* ---------- 繪圖 ---------- */
 function drawBG(bg,tint){
