@@ -42,7 +42,10 @@ button{font:inherit;cursor:pointer}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:safe center;flex-direction:column;text-align:center;padding:3cqw;gap:1.6cqw}
 .ov.on{display:flex}
 .dim{background:#0c0604c4;backdrop-filter:blur(2px)}
-.logo{font-weight:900;font-size:8.2cqw;line-height:1;letter-spacing:.02em;color:#fff;-webkit-text-stroke:.5cqw #2a0d05;paint-order:stroke fill;text-shadow:0 .7cqw 0 #2a0d05,0 0 3cqw #ff5a00;background:linear-gradient(#fff6a8 10%,#ffb21a 45%,#ff4a1a 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .5cqw 0 #2a0d05);margin:0}
+.logo{display:grid;font-weight:900;font-size:8.2cqw;line-height:1.12;letter-spacing:.02em;margin:0}
+.logo>span{grid-area:1/1}
+.logo .lb{color:#2a0d05;-webkit-text-stroke:1.1cqw #2a0d05;text-shadow:0 .8cqw 0 #2a0d05,0 0 3cqw #ff5a00}
+.logo .lf{color:#ffb21a;background:linear-gradient(#fff6a8 15%,#ffb21a 50%,#ff4a1a 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .sub{font-weight:900;font-size:2.1cqw;background:var(--brick);color:#ffe9c9;padding:.5cqw 2cqw;border:.25cqw solid #2a0d05;border-radius:.6cqw;transform:rotate(-1.5deg)}
 .btn{font-weight:900;font-size:2.3cqw;padding:1.1cqw 3cqw;min-height:44px;border:.3cqw solid #2a0d05;border-radius:1cqw;background:linear-gradient(#ffb03a,#ff6a10);color:#2a0d05;box-shadow:0 .5cqw 0 #2a0d05;transition:transform .08s}
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(.3cqw);box-shadow:0 .2cqw 0 #2a0d05}
@@ -194,7 +197,7 @@ body.lock{overflow:hidden}
    <div class="ov on" id="ovLoad"><p class="sub">素材載入中… <span id="loadPct">0%</span></p></div>
 
    <div class="ov" id="ovTitle">
-    <h1 class="logo">中科大街頭快打</h1>
+    <h1 class="logo"><span class="lb" aria-hidden="true">中科大街頭快打</span><span class="lf">中科大街頭快打</span></h1>
     <div class="sub">國立臺中科技大學篇 ‧ 八學期畢業大作戰</div>
     <div class="row" style="margin-top:2cqw">
      <button class="btn" id="bStart">新生報到</button>
