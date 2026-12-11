@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>中科大街頭快打</title>
-<meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲，支援單人、同一台電腦雙人與線上房號雙人合作。玩家先新生報到輸入名字並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
+<meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲，支援單人、同一台電腦雙人與線上房號雙人合作。玩家先新生報到輸入暱稱並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap">
@@ -235,15 +235,15 @@ body.lock{overflow:hidden}
       <span class="sid"></span>
      </div>
      <div class="form" id="row1">
-      <label for="inName" id="lbName1">姓名</label>
-      <input id="inName" maxlength="10" placeholder="輸入你的名字（最多 10 字）">
+      <label for="inName" id="lbName1">暱稱</label>
+      <input id="inName" maxlength="10" placeholder="輸入暱稱，不用真實姓名（最多 10 字）">
       <span class="sid" id="sidTxt"></span>
      </div>
      <p class="pickh" id="pickH1" hidden>1P 選科系</p>
      <div class="picks" id="picks" role="group" aria-label="選擇科系"></div>
      <div class="form" id="row2" hidden>
-      <label for="inName2">2P 姓名</label>
-      <input id="inName2" maxlength="10" placeholder="2P 的名字（最多 10 字）">
+      <label for="inName2">2P 暱稱</label>
+      <input id="inName2" maxlength="10" placeholder="2P 的暱稱（最多 10 字）">
       <span class="sid"></span>
      </div>
      <p class="pickh" id="pickH2" hidden>2P 選科系</p>
@@ -498,7 +498,7 @@ function openSign(mode){
  MODE=mode;sid=String(R(0,1)).slice(2,8);
  const f=$('signForm');f.className='panel sign-'+mode;
  $('signH').textContent={solo:'新生報到處',local:'雙人新生報到',host:'建立線上房間',guest:'加入線上房間'}[mode];
- $('lbName1').textContent=mode==='local'?'1P 姓名':'姓名';
+ $('lbName1').textContent=mode==='local'?'1P 暱稱':'暱稱';
  $('row2').hidden=$('picks2').hidden=$('pickH2').hidden=mode!=='local';$('pickH1').hidden=mode!=='local';
  $('rowRoom').hidden=mode!=='guest';
  $('sidTxt').textContent=mode==='solo'?'學號 3B'+sid:'';
@@ -513,8 +513,8 @@ $('bDuoBack').onclick=()=>go('title');
 $('bBack').onclick=()=>{const m=MODE;MODE='solo';go(m==='solo'?'title':'duo')};
 function newRun(ps){const duo=ps.length>1;return{players:ps.map(p=>({name:p.name,pc:p.pc,hp:PC[p.pc].hp,gauge:0})),team:ps.map(p=>({name:p.name,dept:PC[p.pc].dept})),sid:'3B'+(sid||String(R(0,1)).slice(2,8)),sem:0,total:0,lives:duo?5:3,gp:0,cr:0,duo,rid:Date.now().toString(36)}}
 $('signForm').onsubmit=e=>{e.preventDefault();ac();const n=$('inName').value.trim(),n2=$('inName2').value.trim(),err=t=>{$('signErr').textContent=t};
- if(!n){err('請先填上姓名才能報到喔！');$('inName').focus();return}
- if(MODE==='local'&&!n2){err('2P 也要填上姓名喔！');$('inName2').focus();return}
+ if(!n){err('請先填上暱稱才能報到喔！');$('inName').focus();return}
+ if(MODE==='local'&&!n2){err('2P 也要填上暱稱喔！');$('inName2').focus();return}
  try{localStorage.setItem('ntcust_name',n)}catch(e){}
  if(MODE==='solo'||MODE==='local'){run=newRun(MODE==='local'?[{name:n.slice(0,10),pc:pick},{name:n2.slice(0,10),pc:pick2}]:[{name:n.slice(0,10),pc:pick}]);openIntro();return}
  if(MODE==='host'){netHost(n.slice(0,10),pick);return}
@@ -886,7 +886,7 @@ function finishStage(){
  showReport(d);if(MODE==='host')netUI({sc:'report',rep:d,sem:run.sem})}
 function showReport(d){
  const num=v=>Number.isFinite(+v)?+v:0,i=clamp(num(d.i),0,7),rows=Array.isArray(d.rows)?d.rows.slice(0,3):[],B=Array.isArray(d.B)?d.B.slice(0,6):[],last=!!d.last,g=MODE==='guest';
- $('sheet').innerHTML=`<header><div><h2>國立臺中科技大學　學期成績單</h2><div style="font-size:1.5cqw">${esc(SEMS[i].t)}　第 ${i+1} 學期</div></div><div class="meta">姓名：${esc(d.who)}<br>${d.sid?'學號：'+esc(d.sid)+'　':''}${esc(d.dept)}</div></header>
+ $('sheet').innerHTML=`<header><div><h2>國立臺中科技大學　學期成績單</h2><div style="font-size:1.5cqw">${esc(SEMS[i].t)}　第 ${i+1} 學期</div></div><div class="meta">暱稱：${esc(d.who)}<br>${d.sid?'學號：'+esc(d.sid)+'　':''}${esc(d.dept)}</div></header>
  <div class="stamp">${d.stamp==='優秀'?'優秀':'及格'}</div>
  <table><thead><tr><th>科目</th><th>授課</th><th>學分</th><th>分數</th><th>等第</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${num(r[2])}</td><td class="n">${num(r[3])}</td><td class="gr">${grade(num(r[3]))[1]}</td></tr>`).join('')}</tbody></table>
  <div class="cols"><div class="bd">${B.map(b=>`<div><span>${esc(b[0])}</span><span>+${num(b[1]).toLocaleString()}</span></div>`).join('')}<div class="tot"><span>本學期總分</span><span data-c="${num(d.stageTotal)}">0</span></div><div><span>累積總分</span><span>${num(d.total).toLocaleString()}</span></div></div>
@@ -953,7 +953,7 @@ function renderBoard(all,label,kind){
  $('bSrc').textContent=label;
  if(!all.length){$('bTable').innerHTML='<div class="empty">還沒有人報到，成為第一位挑戰者吧！</div>';return}
  const who=r=>kind==='duo'?`${esc(r.n1)} ＆ ${esc(r.n2)}`:esc(r.name),dep=r=>kind==='duo'?`${esc(r.d1)}／${esc(r.d2)}`:esc(r.dept);
- $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>${kind==='duo'?'隊伍':'姓名'}</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${who(r)}</td><td>${dep(r)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
+ $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>${kind==='duo'?'隊伍':'暱稱'}</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${who(r)}</td><td>${dep(r)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
 async function openBoard(kind){
  kind=kind||boardKind;boardKind=kind;
  $('tbSolo').setAttribute('aria-pressed',kind==='solo');$('tbDuo').setAttribute('aria-pressed',kind==='duo');
