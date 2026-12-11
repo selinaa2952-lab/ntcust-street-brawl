@@ -423,8 +423,8 @@ function mkPlayer(){const c=PC[run.pc],f=FR(c.key);return{pc:run.pc,f,sc:128/f.i
 function startStage(){
  const i=run.sem,s=SEMS[i];
  const bgW=W;
- const pool=i<1?[['guard',4],['delinquent',3],['dog',2],['thug',1]]:[['guard',3],['delinquent',2],['dog',2],['ta',2],['volley',2],['thug',1]];
- const pick=()=>{let t=pool.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of pool){if((t-=w)<0)return k}return 'guard'};
+ const pool=i<1?[['delinquent',4],['dog',3],['thug',2]]:[['delinquent',3],['dog',2],['ta',3],['volley',3],['thug',2]];
+ const pick=()=>{let t=pool.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of pool){if((t-=w)<0)return k}return 'delinquent'};
  const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++)a.push(pick());return a};
  waves.push(mix(2));
  st0mix=mix;
@@ -582,8 +582,8 @@ function updEnemy(e,dt,tokens){
  if(e.state==='hurt'){if(e.t>.32){e.state='chase';e.t=0}return}
  if(p.state==='dead'||st.clearT){e.state='chase';if(ad<160){e.x-=Math.sign(dx)*40*dt}return}
  // boss 階段
- if(e.kind==='principal'&&e.phase<2&&e.hp<e.max*(e.phase?.25:.55)){e.phase++;st.banner={txt:'校長：「教官！把他帶走！」',t:1.6};spawn('guard',-1);spawn('guard',1)}
- if(e.kind==='gboss'&&!e.phase&&e.hp<e.max*.5){e.phase=1;st.banner={txt:'王伯：「叫支援！」',t:1.4};spawn('guard')}
+ if(e.kind==='principal'&&e.phase<2&&e.hp<e.max*(e.phase?.25:.55)){e.phase++;st.banner={txt:'校長：「代課老師們，上！」',t:1.6};spawn('ta',-1);spawn(e.phase>1?'volley':'ta',1)}
+ if(e.kind==='gboss'&&!e.phase&&e.hp<e.max*.5){e.phase=1;st.banner={txt:'王伯：「小黑，上！」',t:1.4};spawn('dog',-1);spawn('dog',1)}
  switch(e.state){
  case 'enter':face();e.x+=Math.sign(dx)*d.spd*1.2*dt;if(e.x>cam+40&&e.x<cam+W-40){e.state='chase';e.t=0}break;
  case 'chase':{
