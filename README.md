@@ -40,6 +40,6 @@
 - `index.html`：遊戲本體（HTML5 Canvas + JavaScript，無外部框架）
 - `assets/`：角色、老師、道具與場景素材
 
-排行榜在此版本儲存於玩家自己的瀏覽器（localStorage）。
+排行榜使用 Firebase Firestore 線上同步（設定在 `firebase-config.js`），所有玩家共用同一張前 10 名排行榜；連線失敗時會改顯示本機紀錄。
 
 <!-- deploy -->

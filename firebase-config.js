@@ -3,8 +3,10 @@
 // 這些值本來就是公開的，可以放在網站上；安全性由 Firestore 規則控制。
 // 留空時排行榜只會存在玩家自己的瀏覽器。
 window.FB_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBNPhfERVgNrDDEiYChMoSHF7H0RALGXUk",
+  authDomain: "ntcust-street-brawl.firebaseapp.com",
+  projectId: "ntcust-street-brawl",
+  storageBucket: "ntcust-street-brawl.firebasestorage.app",
+  messagingSenderId: "393643879394",
+  appId: "1:393643879394:web:49d1cdbc032c7480d4a7bb"
 };
