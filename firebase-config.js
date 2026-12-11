@@ -6,6 +6,7 @@ window.FB_CONFIG = {
   apiKey: "AIzaSyBNPhfERVgNrDDEiYChMoSHF7H0RALGXUk",
   authDomain: "ntcust-street-brawl.firebaseapp.com",
   projectId: "ntcust-street-brawl",
+  databaseURL: "https://ntcust-street-brawl-default-rtdb.asia-southeast1.firebasedatabase.app",
   storageBucket: "ntcust-street-brawl.firebasestorage.app",
   messagingSenderId: "393643879394",
   appId: "1:393643879394:web:49d1cdbc032c7480d4a7bb"

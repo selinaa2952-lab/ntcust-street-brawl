@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>中科大街頭快打</title>
-<meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲。玩家先新生報到輸入名字並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
+<meta name="claude:search" content="中科大街頭快打是一款以國立臺中科技大學為舞台的像素風橫向格鬥闖關遊戲，支援單人、同一台電腦雙人與線上房號雙人合作。玩家先新生報到輸入名字並選擇科系角色，在八個學期中打倒校警、各學系老師、一中街混混與最終大魔王校長。每關場景是不同的校園地點，打倒該關魔王即過關並拿到成績單與結算分數，遊戲結束顯示排行榜。手機橫向可用虛擬搖桿遊玩。類似熱血硬派、快打旋風式的清版動作遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap">
@@ -29,6 +29,7 @@
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#5a2412 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 .px{font-family:"Press Start 2P",monospace}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,6 +49,25 @@ button{font:inherit;cursor:pointer}
 .btn.alt{background:linear-gradient(#fff3e4,#e6cfae)}
 .btn:focus-visible,.pick:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .row{display:flex;gap:1.6cqw;flex-wrap:wrap;justify-content:center}
+.btn.duo{background:linear-gradient(#7fd4ff,#2a8fe0);color:#08213a}
+.btn:disabled{filter:grayscale(.6);opacity:.7;cursor:default;transform:none}
+.duop{text-align:center;width:min(92%,80cqw)}.duo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4cqw;margin:1cqw 0}
+.pick.big{padding:1.8cqw 1.2cqw;gap:.6cqw;justify-content:center;cursor:pointer}.pick.big b{font-size:2.2cqw}.pick.big:hover,.pick.big:focus-visible{border-color:#ff6a10;background:#ffe7c7}
+.hint2{font-size:1.5cqw;color:#7a4a30;margin:.6cqw 0}
+.pickh{margin:.8cqw 0 .4cqw;font-weight:900;font-size:1.7cqw;text-align:left}
+.sign-local .pick img{height:6.5cqw}.sign-local .pick small{display:none}.sign-local .pick{padding:.6cqw}.sign-local .form{margin-bottom:.6cqw}
+.lobby{text-align:center;width:min(92%,72cqw)}.lobby h2{margin-bottom:.2cqw}.lbl{margin:0;font-weight:700;color:#7a4a30;font-size:1.5cqw}
+.code{font-size:6cqw;letter-spacing:.4em;margin:.4cqw 0 .6cqw;color:#c2142e;padding-left:.4em}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;margin:1cqw 0}
+.slot{border:.3cqw solid #c9a77d;border-radius:1cqw;background:#fffaf0;min-height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2cqw;padding:1cqw;position:relative}
+.slot.s1{border-color:#4fc3ff}.slot.s2{border-color:#ff6aa8}.slot img{height:8cqw;image-rendering:pixelated}.slot b{font-size:2cqw}.slot small{font-size:1.3cqw;color:#7a4a30}.slot em{color:#a08060;font-size:1.6cqw}
+.tag2{position:absolute;left:.8cqw;top:.6cqw;font:900 1.6cqw "Noto Sans TC";color:#fff;background:#2a160c;border-radius:.5cqw;padding:0 .7cqw}
+.s1 .tag2{background:#1f8fd0}.s2 .tag2{background:#d0337a}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:1cqw;flex-wrap:wrap}
+.tabs{display:flex;gap:.6cqw}.tab{font:900 max(13px,1.6cqw) "Noto Sans TC";padding:.5cqw 1.6cqw;min-height:36px;border-radius:2cqw;border:.2cqw solid #ff7a1a;background:transparent;color:#ffc25a}
+.tab[aria-pressed=true]{background:#ff7a1a;color:#2a0d05}
+.touch #bLocal{display:none}.touch .duo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.touch .hint2{font-size:max(11px,1.5cqw)}.touch .slot b{font-size:max(13px,2cqw)}.touch .pick.big b{font-size:max(14px,2.2cqw)}
 .hint{font-size:1.45cqw;color:#ffd9b0;opacity:.9;margin:0}
 .blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
 /* 報到 */
@@ -178,23 +198,62 @@ body.lock{overflow:hidden}
     <div class="sub">國立臺中科技大學篇 ‧ 八學期畢業大作戰</div>
     <div class="row" style="margin-top:2cqw">
      <button class="btn" id="bStart">新生報到</button>
+     <button class="btn duo" id="bDuo">雙人合作</button>
      <button class="btn alt" id="bBoard1">排行榜</button>
     </div>
     <p class="hint blink">按 Enter 開始</p>
    </div>
 
+   <div class="ov dim" id="ovDuo">
+    <div class="panel duop">
+     <h2>雙人合作模式</h2>
+     <div class="duo-grid">
+      <button class="pick big" id="bLocal" type="button"><b>同一台電腦</b><small>1P：WASD 移動、空白鍵攻擊、F 必殺</small><small>2P：方向鍵移動、Enter 攻擊、右 Shift 必殺</small></button>
+      <button class="pick big" id="bHost" type="button"><b>線上：建立房間</b><small>取得 4 位數房號</small><small>把房號或邀請連結傳給朋友</small></button>
+      <button class="pick big" id="bJoin" type="button"><b>線上：加入房間</b><small>輸入朋友給你的房號</small><small>手機、電腦都可以玩</small></button>
+     </div>
+     <p class="hint2">兩人共用 5 張學生證（命），敵人更多、魔王更硬。</p>
+     <div class="row"><button class="btn alt" id="bDuoBack" type="button">返回</button></div>
+    </div>
+   </div>
+
    <div class="ov dim" id="ovSign">
     <form class="panel" id="signForm" autocomplete="off">
-     <h2>新生報到處</h2>
+     <h2 id="signH">新生報到處</h2>
+     <div class="form" id="rowRoom" hidden>
+      <label for="inRoom">房號</label>
+      <input id="inRoom" inputmode="numeric" maxlength="4" placeholder="輸入朋友給你的 4 位數房號">
+      <span class="sid"></span>
+     </div>
      <div class="form">
-      <label for="inName">姓名</label>
+      <label for="inName" id="lbName1">姓名</label>
       <input id="inName" maxlength="10" placeholder="輸入你的名字（最多 10 字）">
       <span class="sid" id="sidTxt"></span>
      </div>
+     <p class="pickh" id="pickH1" hidden>1P 選科系</p>
      <div class="picks" id="picks" role="group" aria-label="選擇科系"></div>
+     <div class="form" id="row2" hidden>
+      <label for="inName2">2P 姓名</label>
+      <input id="inName2" maxlength="10" placeholder="2P 的名字（最多 10 字）">
+      <span class="sid"></span>
+     </div>
+     <p class="pickh" id="pickH2" hidden>2P 選科系</p>
+     <div class="picks" id="picks2" role="group" aria-label="2P 選擇科系" hidden></div>
      <p class="err" id="signErr" aria-live="polite"></p>
-     <div class="row"><button type="button" class="btn alt" id="bBack">返回</button><button type="submit" class="btn">報到入學 ▶</button></div>
+     <div class="row"><button type="button" class="btn alt" id="bBack">返回</button><button type="submit" class="btn" id="signGo">報到入學 ▶</button></div>
     </form>
+   </div>
+
+   <div class="ov dim" id="ovLobby">
+    <div class="panel lobby">
+     <h2>線上雙人房間</h2>
+     <p class="lbl">房號</p>
+     <p class="code px" id="lbCode">····</p>
+     <p class="hint2" id="lbHint"></p>
+     <div class="slots"><div class="slot s1" id="lbP1"></div><div class="slot s2" id="lbP2"></div></div>
+     <p class="err" id="lbErr" aria-live="polite"></p>
+     <div class="row"><button class="btn alt" id="bLobbyLeave" type="button">離開房間</button><button class="btn alt" id="bCopy" type="button" hidden>複製邀請連結</button><button class="btn" id="bLobbyGo" type="button" disabled>開始遊戲 ▶</button></div>
+    </div>
    </div>
 
    <div class="ov dim" id="ovIntro">
@@ -215,7 +274,7 @@ body.lock{overflow:hidden}
 
    <div class="ov dim" id="ovBoard">
     <div class="board">
-     <h2>中科大排行榜</h2>
+     <div class="bhead"><h2>中科大排行榜</h2><div class="tabs" role="group" aria-label="排行榜類型"><button class="tab" id="tbSolo" type="button" aria-pressed="true">單人</button><button class="tab" id="tbDuo" type="button" aria-pressed="false">雙人</button></div></div>
      <p class="src" id="bSrc">讀取中…</p>
      <div id="bTable"></div>
      <div class="row" style="margin-top:1.4cqw"><button class="btn" id="bAgain">再讀一次大學</button><button class="btn alt" id="bHome">回標題</button></div>
@@ -232,7 +291,7 @@ body.lock{overflow:hidden}
 
 
   <div class="bar">
-   <div class="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>F</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
+   <div class="keys" id="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>F</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
    <div class="tools"><button class="tog" id="bFs" aria-pressed="false">⛶ 全螢幕</button><button class="tog" id="bMute">音效：開</button></div>
   </div>
  </div>
@@ -262,8 +321,8 @@ function loadSet(list,onEach){return Promise.all(list.map(k=>get(k).then(()=>{on
 const FIRST=['bg_gate','c_japanese_student_idle','c_japanese_student_attack','c_nursing_student_idle','c_nursing_student_attack','c_it_student_idle','c_it_student_attack','c_design_student_idle','c_design_student_attack','c_campus_guard_idle','c_dog_idle','c_prof2_idle','c_delinquent_idle','c_principal_idle','i_student_id_card'];
 let ALL_READY=false,firstN=0;
 function load(){return loadSet(FIRST,()=>{firstN++;$('loadPct').textContent=Math.round(firstN/FIRST.length*100)+'%'})}
-function stageNeeds(i){const s=SEMS[i],b=s.boss==='prof'?'prof'+(s.p+1):s.boss==='gboss'?'campus_guard':'principal',me=PC[run?run.pc:pick].key;
- return ['bg_'+s.bg,'c_thug_idle',...ITEMS.map(x=>'i_'+x),...['idle','attack','special','run'].flatMap(a=>[me,b,'delinquent','dog','volley','professor_typeA','jipai','slipper'].map(c=>'c_'+c+'_'+a))].filter(k=>NAMES.includes(k))}
+function stageNeeds(i){const s=SEMS[i],b=s.boss==='prof'?'prof'+(s.p+1):s.boss==='gboss'?'campus_guard':'principal',me=run?run.players.map(p=>PC[p.pc].key):[PC[pick].key];
+ return ['bg_'+s.bg,'c_thug_idle',...ITEMS.map(x=>'i_'+x),...['idle','attack','special','run'].flatMap(a=>[...me,b,'delinquent','dog','volley','professor_typeA','jipai','slipper'].map(c=>'c_'+c+'_'+a))].filter(k=>NAMES.includes(k))}
 let allP=null;function loadRest(){if(!allP)allP=loadSet(stageNeeds(0)).then(()=>loadSet(NAMES)).then(()=>{ALL_READY=true});return allP}
 const WH=new Map();
 function white(img,col='#fff'){const k=img.src+col;let c=WH.get(k);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);WH.set(k,c)}return c}
@@ -359,116 +418,150 @@ $('mFs').onclick=()=>toggleFS();
 let fsAsked=false;
 function autoFS(){if(!TOUCH||STANDALONE||fsEl())return;if(canFS())enterFS();else if(IOS&&!fsAsked){fsAsked=true;setTimeout(iosHint,400)}}
 document.addEventListener('pointerup',function once(){document.removeEventListener('pointerup',once,true);autoFS()},true);
-['bStart','bGo'].forEach(id=>$(id).addEventListener('click',autoFS));
+['bStart','bGo','bLobbyGo'].forEach(id=>$(id).addEventListener('click',autoFS));
 document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
 $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='音效：'+(muted?'關':'開')};
 
 /* ---------- 輸入 ---------- */
-const K={left:0,right:0,up:0,down:0},P=new Set();
-const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp'};
+const mkIn=()=>({K:{left:0,right:0,up:0,down:0},P:new Set()});
+const IN=[mkIn(),mkIn()];
+const KM1={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp'};
+const KL0={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Space:'atk',KeyF:'sp'};
+const KL1={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'atk',NumpadEnter:'atk',Slash:'atk',ShiftRight:'sp',Period:'sp',Numpad0:'sp'};
+let MODE='solo';
+const meIdx=()=>MODE==='guest'?1:0;
+function keyMap(code){if(MODE==='local'){if(code in KL0)return[0,KL0[code]];if(code in KL1)return[1,KL1[code]];return null}return code in KM1?[0,KM1[code]]:null}
+function setKey(i,k,v){const I=IN[i];if(k in I.K)I.K[k]=v;else if(v){if(MODE==='guest'){if(k==='atk')NET.inA++;else NET.inS++}else I.P.add(k)}if(MODE==='guest')netSendIn()}
+function clearKeys(){IN.forEach(I=>{for(const k in I.K)I.K[k]=0;I.P.clear()});if(MODE==='guest')netSendIn()}
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;
- const k=KM[e.code];
- if(scene==='play'&&k){e.preventDefault();if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();if(k in K)K[k]=1;else if(!e.repeat)P.add(k)}
+ const m=keyMap(e.code);
+ if(scene==='play'&&m){e.preventDefault();if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();if(!e.repeat||(m[1] in IN[m[0]].K))setKey(m[0],m[1],1);return}
  if(e.code==='Escape'&&document.querySelector('.bezel.fs')){document.querySelector('.bezel').classList.remove('fs');$('bFs').textContent='⛶ 全螢幕';document.body.classList.remove('lock')}
- if(e.code==='KeyP'||e.code==='Escape'){if(scene==='play')setPause(!paused)}
- if(e.code==='Enter'&&!e.repeat){const m={title:'bStart',intro:'bGo',report:'bNext',end:'bToBoard'}[scene];if(m&&$(m)){e.preventDefault();$(m).click()}}
+ if(e.code==='KeyP'||e.code==='Escape'){if(scene==='play'){if(MODE==='guest')toast('線上模式只有房主可以暫停。',2500);else setPause(!paused)}}
+ if(e.code==='Enter'&&!e.repeat){const m2={title:'bStart',intro:'bGo',report:'bNext',end:'bToBoard'}[scene];if(m2&&$(m2)&&!$(m2).disabled){e.preventDefault();$(m2).click()}}
 });
-addEventListener('keyup',e=>{const k=KM[e.code];if(k in K)K[k]=0});
-addEventListener('blur',()=>{for(const k in K)K[k]=0;if(scene==='play')setPause(true)});
+addEventListener('keyup',e=>{const m=keyMap(e.code);if(m&&(m[1] in IN[m[0]].K))setKey(m[0],m[1],0)});
+addEventListener('blur',()=>{clearKeys();if(scene==='play'&&MODE!=='guest')setPause(true)});
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
 document.querySelectorAll('#tc [data-k]').forEach(b=>{const k=b.dataset.k;
- const dn=e=>{e.preventDefault();ac();b.classList.add('on');if(k in K)K[k]=1;else P.add(k)};
- const up=e=>{e.preventDefault();b.classList.remove('on');if(k in K)K[k]=0};
+ const dn=e=>{e.preventDefault();ac();b.classList.add('on');setKey(0,k,1)};
+ const up=e=>{e.preventDefault();b.classList.remove('on');if(k in IN[0].K)setKey(0,k,0)};
  b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
-
 const joy=$('joy'),jb=$('jbase'),jk=$('jknob');let jid=null,jx=0,jy=0;
-function jset(dx,dy){const r=Math.hypot(dx,dy),m=48;if(r>m){dx*=m/r;dy*=m/r}jk.style.transform=`translate(${dx}px,${dy}px)`;const d=12,ax=Math.abs(dx),ay=Math.abs(dy);K.left=dx<-d&&ax>ay*.45?1:0;K.right=dx>d&&ax>ay*.45?1:0;K.up=dy<-d&&ay>ax*.45?1:0;K.down=dy>d&&ay>ax*.45?1:0}
+function jset(dx,dy){const r=Math.hypot(dx,dy),m=48;if(r>m){dx*=m/r;dy*=m/r}jk.style.transform=`translate(${dx}px,${dy}px)`;const d=12,ax=Math.abs(dx),ay=Math.abs(dy),K=IN[0].K;
+ const n={left:dx<-d&&ax>ay*.45?1:0,right:dx>d&&ax>ay*.45?1:0,up:dy<-d&&ay>ax*.45?1:0,down:dy>d&&ay>ax*.45?1:0};let ch=false;for(const k in n)if(K[k]!==n[k]){K[k]=n[k];ch=true}if(ch&&MODE==='guest')netSendIn()}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();ac();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}const r=joy.getBoundingClientRect();jx=e.clientX;jy=e.clientY;jb.style.left=(e.clientX-r.left)+'px';jb.style.top=(e.clientY-r.top)+'px';jb.style.opacity=.95;jset(0,0)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();jset(e.clientX-jx,e.clientY-jy)}});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;jset(0,0);jb.style.opacity=.6;jb.style.left='96px';jb.style.top='calc(100% - 96px)'};
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-$('tPause').onclick=()=>setPause(true);
+$('tPause').onclick=()=>{if(MODE==='guest')toast('線上模式只有房主可以暫停。',2500);else setPause(true)};
 $('tMute').onclick=()=>{$('bMute').click();$('tMute').style.opacity=muted?.45:1};
 $('tFs').onclick=()=>toggleFS();
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#tc'))e.preventDefault()});
 const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
-function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused)setPause(true)}
+function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused&&MODE!=='guest')setPause(true)}
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
+const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>F</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
+const KEYS_LOCAL='<span>1P：<kbd>WASD</kbd> 移動 <kbd>空白鍵</kbd> 攻擊 <kbd>F</kbd> 必殺</span><span>2P：<kbd>←↑↓→</kbd> 移動 <kbd>Enter</kbd> 攻擊 <kbd>右Shift</kbd> 必殺</span><span><kbd>P</kbd> 暫停</span>';
+function keysBar(){$('keys').innerHTML=MODE==='local'?KEYS_LOCAL:KEYS_SOLO}
 
 const EGG_FORCE=false;
 /* ---------- 畫面切換 ---------- */
 let scene='load',paused=false;
-const OV=['ovLoad','ovTitle','ovSign','ovIntro','ovReport','ovEnd','ovBoard','ovPause'];
+const OV=['ovLoad','ovTitle','ovDuo','ovSign','ovLobby','ovIntro','ovReport','ovEnd','ovBoard','ovPause'];
 function show(id){OV.forEach(o=>$(o).classList.toggle('on',o===id))}
-function go(s){if(s!=='board'&&typeof boardUnsub==='function'){boardUnsub();boardUnsub=null}scene=s;paused=false;$('stage').classList.toggle('playing',s==='play');show({title:'ovTitle',sign:'ovSign',intro:'ovIntro',report:'ovReport',end:'ovEnd',board:'ovBoard',play:null}[s]);bgm(s==='play')}
-function setPause(v){paused=v;$('ovPause').classList.toggle('on',v);if(v)for(const k in K)K[k]=0}
+function go(s){if(s!=='board'&&typeof boardUnsub==='function'){boardUnsub();boardUnsub=null}scene=s;paused=false;$('stage').classList.toggle('playing',s==='play');
+ show({title:'ovTitle',duo:'ovDuo',sign:'ovSign',lobby:'ovLobby',intro:'ovIntro',report:'ovReport',end:'ovEnd',board:'ovBoard',play:null}[s]);bgm(s==='play');keysBar()}
+function setPause(v){if(MODE==='guest')return;paused=v;$('ovPause').classList.toggle('on',v);if(v)clearKeys()}
 $('bResume').onclick=()=>setPause(false);
 $('bQuit').onclick=()=>{setPause(false);gameOver(false)};
 
 /* ---------- 報到 ---------- */
-let pick='jp',run=null;
-const picks=$('picks');
-picks.innerHTML=Object.entries(PC).map(([k,c])=>`<button type="button" class="pick" data-k="${k}" aria-pressed="${k===pick}"><img src="assets/c_${c.key}_idle.png" alt=""><b>${c.dept}</b><small>${c.name}</small><small>${c.desc}</small></button>`).join('');
-picks.onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;picks.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-let sid='';
-$('bStart').onclick=()=>{ac();sid=String(R(0,1)).slice(2,8);$('sidTxt').textContent='學號 3B'+sid;$('signErr').textContent='';go('sign');setTimeout(()=>$('inName').focus(),50)};
-$('bBack').onclick=()=>go('title');
-$('signForm').onsubmit=e=>{e.preventDefault();ac();const n=$('inName').value.trim();
- if(!n){$('signErr').textContent='請先填上姓名才能報到喔！';$('inName').focus();return}
+let pick='jp',pick2='it',run=null,sid='';
+function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<button type="button" class="pick" data-k="${k}" aria-pressed="${k===cur}"><img src="assets/c_${c.key}_idle.png" alt=""><b>${c.dept}</b><small>${c.name}</small><small>${c.desc}</small></button>`).join('')}
+renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
+$('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
+$('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
+const ONLINE_OK=()=>!!(FBC.apiKey&&FBC.databaseURL&&!window.claude);
+function openSign(mode){
+ if((mode==='host'||mode==='guest')&&!ONLINE_OK()){toast('線上雙人需要在 GitHub 網址開啟遊戲才能使用。',5000);return}
+ MODE=mode;sid=String(R(0,1)).slice(2,8);
+ const f=$('signForm');f.className='panel sign-'+mode;
+ $('signH').textContent={solo:'新生報到處',local:'雙人新生報到',host:'建立線上房間',guest:'加入線上房間'}[mode];
+ $('lbName1').textContent=mode==='local'?'1P 姓名':'姓名';
+ $('row2').hidden=$('picks2').hidden=$('pickH2').hidden=mode!=='local';$('pickH1').hidden=mode!=='local';
+ $('rowRoom').hidden=mode!=='guest';
+ $('sidTxt').textContent=mode==='solo'?'學號 3B'+sid:'';
+ $('signGo').textContent={solo:'報到入學 ▶',local:'一起入學 ▶',host:'建立房間 ▶',guest:'加入房間 ▶'}[mode];
+ $('signErr').textContent='';go('sign');setTimeout(()=>(mode==='guest'&&!$('inRoom').value?$('inRoom'):$('inName')).focus(),50)}
+$('bStart').onclick=()=>{ac();openSign('solo')};
+$('bDuo').onclick=()=>{ac();go('duo')};
+$('bLocal').onclick=()=>openSign('local');
+$('bHost').onclick=()=>openSign('host');
+$('bJoin').onclick=()=>openSign('guest');
+$('bDuoBack').onclick=()=>go('title');
+$('bBack').onclick=()=>{const m=MODE;MODE='solo';go(m==='solo'?'title':'duo')};
+function newRun(ps){const duo=ps.length>1;return{players:ps.map(p=>({name:p.name,pc:p.pc,hp:PC[p.pc].hp,gauge:0})),team:ps.map(p=>({name:p.name,dept:PC[p.pc].dept})),sid:'3B'+(sid||String(R(0,1)).slice(2,8)),sem:0,total:0,lives:duo?5:3,gp:0,cr:0,duo,rid:Date.now().toString(36)}}
+$('signForm').onsubmit=e=>{e.preventDefault();ac();const n=$('inName').value.trim(),n2=$('inName2').value.trim(),err=t=>{$('signErr').textContent=t};
+ if(!n){err('請先填上姓名才能報到喔！');$('inName').focus();return}
+ if(MODE==='local'&&!n2){err('2P 也要填上姓名喔！');$('inName2').focus();return}
  try{localStorage.setItem('ntcust_name',n)}catch(e){}
- run={name:n.slice(0,10),pc:pick,sid:'3B'+sid,sem:0,total:0,lives:3,gp:0,cr:0,hp:PC[pick].hp,gauge:0};
- openIntro()};
+ if(MODE==='solo'||MODE==='local'){run=newRun(MODE==='local'?[{name:n.slice(0,10),pc:pick},{name:n2.slice(0,10),pc:pick2}]:[{name:n.slice(0,10),pc:pick}]);openIntro();return}
+ if(MODE==='host'){netHost(n.slice(0,10),pick);return}
+ const code=$('inRoom').value.trim();if(!/^\d{4}$/.test(code)){err('請輸入 4 位數字的房號。');$('inRoom').focus();return}
+ netJoin(code,n.slice(0,10),pick)};
 try{$('inName').value=localStorage.getItem('ntcust_name')||''}catch(e){}
 
 function openIntro(){
  const s=SEMS[run.sem];
  $('iNo').textContent=`SEMESTER ${run.sem+1}/8`;
  $('iSem').textContent=s.t;
- if(s.boss==='prof'){const p=PROF[s.p];$('iImg').src='assets/'+p.img+'.png';$('iDesc').dataset.loc=s.loc;$('iTag').textContent='必修 ‧ '+p.dept;$('iName').textContent=p.course+'｜'+p.name;$('iDesc').textContent='地點：'+s.loc+'。'+p.line+' 打倒老師就過關！'}
+ if(s.boss==='prof'){const p=PROF[s.p];$('iImg').src='assets/'+p.img+'.png';$('iTag').textContent='必修 ‧ '+p.dept;$('iName').textContent=p.course+'｜'+p.name;$('iDesc').textContent='地點：'+s.loc+'。'+p.line+' 打倒老師就過關！'}
  else{$('iImg').src=s.boss==='gboss'?'assets/c_campus_guard_special.png':'assets/c_principal_special.png';$('iTag').textContent=s.boss==='gboss'?'新生必修':'畢業門檻';$('iName').textContent=s.course+'｜'+s.teacher;$('iDesc').textContent='地點：'+s.loc+'。'+s.desc}
- go('intro');setTimeout(()=>$('bGo').focus(),50)}
-$('bGo').onclick=async()=>{ac();const need=stageNeeds(run.sem);if(!need.every(k=>IMG[k])){const b=$('bGo');b.disabled=true;b.textContent='素材載入中…';loadRest();await loadSet(need);b.disabled=false;b.textContent='開始上課 ▶'}startStage()};
+ const g=MODE==='guest',b=$('bGo');b.disabled=g;b.textContent=g?'等待房主開始…':'開始上課 ▶';
+ go('intro');if(MODE==='host')netUI({sc:'intro',sem:run.sem});if(!g)setTimeout(()=>b.focus(),50)}
+$('bGo').onclick=async()=>{if(MODE==='guest')return;ac();const need=stageNeeds(run.sem);if(!need.every(k=>IMG[k])){const b=$('bGo');b.disabled=true;b.textContent='素材載入中…';loadRest();await loadSet(need);b.disabled=false;b.textContent='開始上課 ▶'}startStage()};
 
 /* ---------- 關卡 ---------- */
-let st=null,pl=null,cam=0,st0mix=null;
+let st=null,pl=null,pls=[],cam=0,st0mix=null,EID=0;
 const FLOOR={gate:[408,500]},FLOOR_D=[402,508];
-function mkPlayer(){const c=PC[run.pc],f=FR(c.key);return{pc:run.pc,f,sc:128/f.idle.height,x:140,y:460,z:0,vx:0,vz:0,face:1,state:'idle',t:0,flash:0,inv:1.5,hp:Math.min(run.hp,c.hp),max:c.hp,gauge:run.gauge,combo:0,lastAtk:-9,hitDone:0,atkUp:0,spdUp:0,queued:0}}
+function mkPlayer(rp,idx){const c=PC[rp.pc],f=FR(c.key);return{idx,name:rp.name,pc:rp.pc,in:IN[idx],f,sc:128/f.idle.height,x:140+idx*90,y:460,z:0,vx:0,vz:0,face:1,state:'idle',t:0,flash:0,inv:1.5,hp:Math.min(rp.hp,c.hp),max:c.hp,gauge:rp.gauge,combo:0,lastAtk:-9,hitDone:0,atkUp:0,spdUp:0,queued:0}}
 function startStage(){
- const i=run.sem,s=SEMS[i];
- const bgW=W;
+ const i=run.sem,s=SEMS[i],duo=run.duo;
  const pool=i<1?[['delinquent',4],['dog',3],['thug',2]]:[['delinquent',3],['dog',2],['ta',3],['volley',3],['thug',2]];
- const pick=()=>{let t=pool.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of pool){if((t-=w)<0)return k}return 'delinquent'};
- const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++)a.push(pick());return a};
- waves.push(mix(2));
- st0mix=mix;
- st={i,s,bg:s.bg,worldW:bgW,floor:FLOOR[s.bg]||FLOOR_D,waves,wi:-1,queue:[],spawnT:0,waveDelay:1.2,en:[],pr:[],it:[],fx:[],time:0,combo:0,comboT:0,
-  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(4,2+Math.floor(i/3)),phase:0,mko:0,need:5+i,warnT:0,eggT:R(9,22),eggDone:0,clearT:0,thugT:R(10,16),banner:null,shake:0,slow:0,bossLine:0};
- pl=mkPlayer();pl.y=(st.floor[0]+st.floor[1])/2;cam=0;
+ const pk=()=>{let t=pool.reduce((a,b)=>a+b[1],0)*Math.random();for(const [k,w] of pool){if((t-=w)<0)return k}return 'delinquent'};
+ const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++)a.push(pk());return a};
+ waves.push(mix(duo?3:2));st0mix=mix;
+ st={i,s,bg:s.bg,worldW:W,floor:FLOOR[s.bg]||FLOOR_D,waves,wi:-1,queue:[],spawnT:0,waveDelay:1.2,en:[],pr:[],it:[],fx:[],time:0,combo:0,comboT:0,
+  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(6,3+Math.floor(i/2)+(duo?1:0)),phase:0,mko:0,need:6+i+(duo?3:0),warnT:0,eggT:R(9,22),eggDone:0,clearT:0,thugT:R(10,16),banner:null,shake:0,slow:0,bossLine:0};
+ clearKeys();pls=run.players.map((p,k)=>mkPlayer(p,k));pl=pls[0];
+ const mid=(st.floor[0]+st.floor[1])/2;pls.forEach((p,k)=>p.y=mid+(pls.length>1?(k?18:-18):0));cam=0;
+ if(MODE==='host'){NET.sendT=0;NET.fxq=[];NET.sfxq=[];netUI({sc:'play',sem:i})}
  go('play')}
 function floorY(){return R(st.floor[0]+6,st.floor[1]-6)}
-function spawn(kind,side){if(side===1&&EN[kind].boss)side=1;
- const d=EN[kind],sc=1+.09*st.i,dm=1+.06*st.i;
+function spawn(kind,side){
+ const d=EN[kind],sc=(1.4+.16*st.i)*(run.duo?(d.boss?1.6:1.15):1),dm=(1.9+.12*st.i);
  let f,nat=d.nat||1,name=d.name,proj=d.ranged;
  if(kind==='prof'){const p=PROF[st.s.p];f=FR('prof'+(st.s.p+1));name=p.dept+' '+p.name;proj=p.proj}
  else f=FR(d.f);
  side=side||(Math.random()<.5?-1:1);
- const e={kind,d,f,nat,name,proj,sc:d.h/f.idle.height,x:side<0?cam-70:cam+W+70,y:floorY(),z:0,vx:0,vz:0,face:-side,state:'enter',t:0,flash:0,inv:0,
-  hp:Math.round(d.hp*sc),max:Math.round(d.hp*sc),dmg:Math.round(d.dmg*dm),cd:R(.6,1.6),spcd:R(3,5),hitDone:0,armor:0,phase:0,dead:0,alpha:1,slot:R(-1,1)};
+ const e={id:++EID,kind,d,f,nat,name,proj,sc:d.h/f.idle.height,x:side<0?cam-70:cam+W+70,y:floorY(),z:0,vx:0,vz:0,face:-side,state:'enter',t:0,flash:0,inv:0,
+  hp:Math.round(d.hp*sc),max:Math.round(d.hp*sc),dmg:Math.round(d.dmg*dm),cd:R(.6,1.6),spcd:R(3,5),hitDone:0,armor:0,phase:0,dead:0,alpha:1,slot:R(-1,1),moving:0};
  if(d.boss){st.boss=e;st.bossLine=3}
  st.en.push(e);return e}
 
 function hurtEnemy(e,dmg,dir,kd){
  if(e.dead||e.state==='down')return 0;
- if(pl.atkUp>0)dmg=Math.round(dmg*1.5);
+ if(pl&&pl.atkUp>0)dmg=Math.round(dmg*1.5);
  e.hp-=dmg;e.flash=.14;e.face=-dir;
  st.combo++;st.comboT=1.3;st.stats.maxCombo=Math.max(st.stats.maxCombo,st.combo);st.stats.hits++;
  addPts(10*Math.min(5,1+Math.floor(st.combo/5)));
- pl.gauge=Math.min(100,pl.gauge+4);
+ if(pl)pl.gauge=Math.min(100,pl.gauge+3);
  fx('spark',e.x+dir*-10,e.y-e.z-e.d.h*.6);fx('num',e.x,e.y-e.d.h-10,dmg);
  st.shake=Math.max(st.shake,kd?.22:.08);
  if(e.hp<=0){kill(e,dir);return 1}
- if(e.d.boss){e.armor+=dmg;if(kd||e.armor>45){e.armor=0;down(e,dir,.7)}else{e.x+=dir*6}}
+ if(e.d.boss){e.armor+=dmg;if(e.armor>(kd?40:75)){e.armor=0;down(e,dir,.7)}else{e.x+=dir*6}}
  else if(kd)down(e,dir,1);else{e.state='hurt';e.t=0;e.x+=dir*14}
  kd?SFX.heavy():SFX.hit();return 1}
 function down(e,dir,m){e.state='down';e.t=0;e.vz=260*m;e.vx=dir*220*m;e.z=Math.max(e.z,1)}
@@ -479,18 +572,20 @@ function kill(e,dir){
  else if(e.d.egg){st.slow=.6;st.shake=.35;SFX.clear();
   if(e.kind==='jipai'){for(let k=-1;k<=1;k++)dropItem(e.x+k*46,e.y+R(-8,8),'yichong_fried_chicken')}
   else{dropItem(e.x-26,e.y,'student_id_card');dropItem(e.x+26,e.y,'blue_white_slippers')}}
- else if(Math.random()<.32){const r=Math.random();dropItem(e.x,e.y,r<.33?'yichong_bubble_tea':r<.48?'yichong_fried_chicken':r<.66?'ntcust_textbook':r<.76?'blue_white_slippers':r<.84?'campus_bicycle':r<.97?['design_triangle_ruler','it_circuit_board','nursing_first_aid_kit'][RI(0,2)]:'student_id_card')}}
+ else if(Math.random()<.15){const r=Math.random();dropItem(e.x,e.y,r<.33?'yichong_bubble_tea':r<.48?'yichong_fried_chicken':r<.66?'ntcust_textbook':r<.76?'blue_white_slippers':r<.84?'campus_bicycle':r<.97?['design_triangle_ruler','it_circuit_board','nursing_first_aid_kit'][RI(0,2)]:'student_id_card')}}
 function dropItem(x,y,k){st.it.push({k,x:clamp(x,cam+40,cam+W-40),y:clamp(y,st.floor[0]+8,st.floor[1]-4),t:0,life:12})}
 function addPts(n){st.stats.points+=n}
-function hurtPlayer(dmg,dir,kd){
- if(pl.inv>0||pl.state==='down'||pl.state==='dead')return;
- pl.hp-=dmg;pl.flash=.2;st.stats.dmg+=dmg;pl.gauge=Math.min(100,pl.gauge+8);st.combo=0;
- fx('num',pl.x,pl.y-150,dmg,'#ff5a6e');st.shake=.18;SFX.hurt();
- if(pl.hp<=0){pl.hp=0;pl.state='dead';pl.t=0;pl.vz=300;pl.vx=dir*200;pl.z=1;return}
- if(kd||dmg>=12){pl.state='down';pl.t=0;pl.vz=240;pl.vx=dir*200;pl.z=1}else{pl.state='hurt';pl.t=0;pl.x+=dir*16;pl.inv=.35}}
+const alive=p=>p&&p.state!=='dead';
+function hurtPlayer(p,dmg,dir,kd){
+ if(!p||p.inv>0||p.state==='down'||p.state==='dead')return;
+ p.hp-=dmg;p.flash=.2;st.stats.dmg+=dmg;p.gauge=Math.min(100,p.gauge+5);st.combo=0;
+ fx('num',p.x,p.y-150,dmg,'#ff5a6e');st.shake=.18;SFX.hurt();
+ if(p.hp<=0){p.hp=0;p.state='dead';p.t=0;p.vz=300;p.vx=dir*200;p.z=1;return}
+ if(kd||dmg>=12){p.state='down';p.t=0;p.vz=240;p.vx=dir*200;p.z=1}else{p.state='hurt';p.t=0;p.x+=dir*16;p.inv=.3}}
 
 /* ---------- 特效 ---------- */
-function fx(type,x,y,v,col){st.fx.push({type,x,y,v,col,t:0,life:type==='spark'?.22:type==='txt'?1.2:type==='dust'?.4:type==='ring'?.45:.8})}
+const FXL=t=>t==='spark'?.22:t==='txt'?1.2:t==='dust'?.4:t==='ring'?.45:.8;
+function fx(type,x,y,v,col){st.fx.push({type,x,y,v,col,t:0,life:FXL(type)});if(MODE==='host'&&NET.fxq.length<60)NET.fxq.push([type,Math.round(x),Math.round(y),v==null?0:v,col||0])}
 
 /* ---------- 更新 ---------- */
 function update(dt){
@@ -499,8 +594,8 @@ function update(dt){
  if(st.banner)if((st.banner.t-=dt)<=0)st.banner=null;
  st.shake=Math.max(0,st.shake-dt);
  if((st.comboT-=dt)<=0)st.combo=0;
- updPlayer(dt);if(!st)return;
- // 波次
+ for(const p of pls){pl=p;updPlayer(dt);if(!st)return}
+ pl=pls[0];
  if(st.wi<0){if((st.waveDelay-=dt)<=0){st.wi=0;st.queue=[...st.waves[0]];st.spawnT=.3;}}
  else if(!st.clearT){
   const minions=st.en.filter(e=>!e.dead&&!e.d.boss&&!e.d.egg).length;
@@ -518,34 +613,30 @@ function update(dt){
    if(!st.queue.length&&minions<Math.max(1,st.cap-2)&&(st.reinT-=dt)<=0){st.queue.push(st0mix(1)[0]);st.reinT=R(7,11)}
   }
  }
- if(st.boss&&st.boss.dead&&!st.clearT&&pl.state!=='dead'){st.clearT=.001;SFX.clear();st.banner={txt:'學期結束！PASS',t:3};st.queue=[];
-  for(const e of st.en)if(!e.dead){e.dead=1;e.flee=1;e.t=0;e.state='enter';e.face=e.x<pl.x?-1:1;fx('txt',e.x,e.y-e.d.h-20,'快逃啊！')}}
+ if(st.boss&&st.boss.dead&&!st.clearT&&pls.some(alive)){st.clearT=.001;SFX.clear();st.banner={txt:'學期結束！PASS',t:3};st.queue=[];
+  for(const e of st.en)if(!e.dead){e.dead=1;e.flee=1;e.t=0;e.state='enter';e.face=e.x<pls[0].x?-1:1;fx('txt',e.x,e.y-e.d.h-20,'快逃啊！')}}
  if(st.clearT){st.clearT+=dt;if(st.clearT>2.8){finishStage();return}}
- // 彩蛋角色
  if(!st.eggDone&&st.wi>=0&&!st.clearT&&st.phase!==1&&(st.eggT-=dt)<=0){st.eggDone=1;if(Math.random()<.3||EGG_FORCE){const k=Math.random()<.5?'jipai':'slipper';spawn(k);st.banner={txt:'彩蛋出現！'+EN[k].name,t:1.8};SFX.item();st.shake=.2}}
- // 混混亂入
- if(!st.clearT&&st.wi>=0&&st.phase!==1&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>!e.dead&&!e.d.boss).length<st.cap+1){const ev=[['thug','一中街混混亂入！'],['dog','流浪狗衝進校園！'],['delinquent','不良少年來找碴！']][RI(0,2)];spawn(ev[0]);}}
- // 敵人
+ if(!st.clearT&&st.wi>=0&&st.phase!==1&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>!e.dead&&!e.d.boss).length<st.cap+1){spawn(['thug','dog','delinquent'][RI(0,2)])}}
  let tokens=st.en.filter(e=>!e.dead&&['windup','attack','throw','charge','chargeW'].includes(e.state)).length;
- for(const e of st.en){updEnemy(e,dt,tokens);if(e.state==='windup'&&e.t===0)tokens++}
+ const maxTok=(st.i>=3?3:2)+(run.duo?1:0);
+ for(const e of st.en){updEnemy(e,dt,tokens,maxTok);if(e.state==='windup'&&e.t===0)tokens++}
  st.en=st.en.filter(e=>!(e.dead&&e.state==='down'&&e.t>1.8)&&!(e.flee&&e.t>1.2));
- // 投射物
  for(const p of st.pr){p.x+=p.vx*dt;p.life-=dt;p.r+=dt*12;
-  if(p.own==='e'){if(Math.abs(p.x-pl.x)<28&&Math.abs(p.y-pl.y)<24&&pl.inv<=0&&pl.state!=='down'&&pl.state!=='dead'){hurtPlayer(p.dmg,Math.sign(p.vx),0);p.life=0}}
-  else for(const e of st.en){if(!e.dead&&e.state!=='down'&&!p.hit.has(e)&&Math.abs(p.x-e.x)<40&&Math.abs(p.y-e.y)<34){p.hit.add(e);hurtEnemy(e,p.dmg,Math.sign(p.vx),1)}}}
+  if(p.own==='e'){for(const q of pls){if(p.life>0&&Math.abs(p.x-q.x)<28&&Math.abs(p.y-q.y)<24&&q.inv<=0&&q.state!=='down'&&q.state!=='dead'){hurtPlayer(q,p.dmg,Math.sign(p.vx),0);p.life=0}}}
+  else{pl=p.by||pls[0];for(const e of st.en){if(!e.dead&&e.state!=='down'&&!p.hit.has(e)&&Math.abs(p.x-e.x)<40&&Math.abs(p.y-e.y)<34){p.hit.add(e);hurtEnemy(e,p.dmg,Math.sign(p.vx),1)}}}}
  st.pr=st.pr.filter(p=>p.life>0&&p.x>cam-100&&p.x<cam+W+100);
- // 道具
- for(const it of st.it){it.t+=dt;if(Math.abs(it.x-pl.x)<38&&Math.abs(it.y-pl.y)<26&&pl.state!=='dead'){it.life=0;getItem(it)}else it.life-=dt}
+ for(const it of st.it){it.t+=dt;const q=pls.find(q=>alive(q)&&Math.abs(it.x-q.x)<38&&Math.abs(it.y-q.y)<26);if(q){pl=q;it.life=0;getItem(it)}else it.life-=dt}
+ pl=pls[0];
  st.it=st.it.filter(i=>i.life>0);
  for(const f of st.fx){f.t+=dt;if(f.type==='num'||f.type==='txt')f.y-=40*dt}
  st.fx=st.fx.filter(f=>f.t<f.life);
- // 鏡頭
- if(st.worldW>W)cam+=(clamp(pl.x-W*.42,0,st.worldW-W)-cam)*Math.min(1,dt*5);
+ if(MODE==='host'&&NET.peer&&(NET.sendT-=dt)<=0){NET.sendT=1/15;netSendSnap()}
 }
 function getItem(it){
  const k=it.k;st.stats.items++;SFX.item();let t='';
- if(k==='yichong_bubble_tea'){pl.hp=Math.min(pl.max,pl.hp+25);t='一中珍奶 +25'}
- else if(k==='yichong_fried_chicken'){pl.hp=Math.min(pl.max,pl.hp+55);t='一中大雞排 +55'}
+ if(k==='yichong_bubble_tea'){pl.hp=Math.min(pl.max,pl.hp+18);t='一中珍奶 +18'}
+ else if(k==='yichong_fried_chicken'){pl.hp=Math.min(pl.max,pl.hp+40);t='一中大雞排 +40'}
  else if(k==='ntcust_textbook'){addPts(500);t='中科大課本 +500'}
  else if(k==='blue_white_slippers'){pl.atkUp=10;t='藍白拖 攻擊UP'}
  else if(k==='campus_bicycle'){pl.spdUp=10;t='校園腳踏車 加速'}
@@ -554,78 +645,81 @@ function getItem(it){
  fx('txt',pl.x,pl.y-160,t)}
 
 function updPlayer(dt){
- const p=pl,c=PC[p.pc];p.t+=dt;p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.atkUp=Math.max(0,p.atkUp-dt);p.spdUp=Math.max(0,p.spdUp-dt);
- const atk=P.has('atk'),sp=P.has('sp');P.clear();
+ const p=pl,c=PC[p.pc],I=p.in;p.t+=dt;p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.atkUp=Math.max(0,p.atkUp-dt);p.spdUp=Math.max(0,p.spdUp-dt);
+ const atk=I.P.has('atk'),sp=I.P.has('sp');I.P.clear();
  if(st.clearT){p.state=p.state==='dead'?'dead':'idle';return}
  if(p.state==='idle'||p.state==='walk'){
-  const mx=K.right-K.left,my=K.down-K.up,s=210*c.spd*(p.spdUp>0?1.4:1);
+  const K=I.K,mx=K.right-K.left,my=K.down-K.up,s=210*c.spd*(p.spdUp>0?1.4:1);
   p.x+=mx*s*dt;p.y+=my*s*.6*dt;if(mx)p.face=mx;p.state=mx||my?'walk':'idle';
   if(sp&&p.gauge>=50)special();else if(sp){fx('txt',p.x,p.y-150,'熱血值不足');}
   else if(atk)attack();
  }else if(p.state==='attack'){
   if(atk&&p.t>.08)p.queued=1;
-  if(!p.hitDone&&p.t>=.06){p.hitDone=1;const heavy=p.combo>=3;let n=hitArc(c.reach+(heavy?14:0),26,Math.round(c.atk*(heavy?1.7:1)),heavy);if(heavy)p.combo=0}
+  if(!p.hitDone&&p.t>=.06){p.hitDone=1;const heavy=p.combo>=3;hitArc(c.reach+(heavy?14:0),26,Math.round(c.atk*(heavy?1.7:1)),heavy);if(heavy)p.combo=0}
   if(p.t>.22){p.state='idle';if(p.queued){p.queued=0;attack()}}
  }else if(p.state==='special')updSpecial(dt);
  else if(p.state==='hurt'){if(p.t>.28)p.state='idle'}
  else if(p.state==='down'||p.state==='dead'){
   p.z+=p.vz*dt;p.vz-=900*dt;p.x+=p.vx*dt;p.vx*=.92;if(p.z<=0){p.z=0;p.vz=0;p.vx*=.6}
-  if(p.state==='down'&&p.t>1){p.state='idle';p.inv=1.3}
-  if(p.state==='dead'&&p.t>1.6)loseLife()
+  if(p.state==='down'&&p.t>.9){p.state='idle';p.inv=.9}
+  if(p.state==='dead'&&p.t>1.6)loseLife(p)
  }
  p.y=clamp(p.y,st.floor[0],st.floor[1]);p.x=clamp(p.x,Math.max(30,cam+30),Math.min(st.worldW-30,cam+W-30))}
 function attack(){const p=pl;p.combo=(st.time-p.lastAtk<.5)?p.combo+1:1;p.lastAtk=st.time;p.state='attack';p.t=0;p.hitDone=0;SFX.swing()}
 function hitArc(reach,dy,dmg,kd){let n=0;for(const e of st.en){const dx=(e.x-pl.x)*pl.face;if(dx>-24&&dx<reach&&Math.abs(e.y-pl.y)<dy)n+=hurtEnemy(e,dmg,pl.face,kd)}return n}
 function special(){const p=pl;p.gauge-=50;p.state='special';p.t=0;p.hitDone=0;p.inv=.6;SFX.sp();st.shake=.15;
  fx('ring',p.x,p.y-60,PC[p.pc].sp);
- if(p.pc==='nurse'){p.hp=Math.min(p.max,p.hp+30);fx('txt',p.x,p.y-170,'急救 +30')}
- if(p.pc==='it')st.pr.push({own:'p',x:p.x+p.face*50,y:p.y,vx:p.face*620,dmg:26,life:1.6,r:0,img:'code',hit:new Set()})}
-function updSpecial(dt){const p=pl,c=PC[p.pc];
+ if(p.pc==='nurse'){p.hp=Math.min(p.max,p.hp+20);fx('txt',p.x,p.y-170,'急救 +20')}
+ if(p.pc==='it')st.pr.push({own:'p',by:p,x:p.x+p.face*50,y:p.y,vx:p.face*620,dmg:26,life:1.6,r:0,img:'code',hit:new Set()})}
+function updSpecial(dt){const p=pl;
  if(p.pc==='jp'){if(p.t<.4){p.x+=p.face*560*dt;for(const e of st.en){if(!e.dead&&Math.abs(e.x-p.x)<60&&Math.abs(e.y-p.y)<34)hurtEnemy(e,30,p.face,1)}}if(p.t>.55)p.state='idle'}
- else if(p.pc==='nurse'){if(!p.hitDone&&p.t>.12){p.hitDone=1;for(const e of st.en){if(Math.hypot(e.x-p.x,(e.y-p.y)*2)<150)hurtEnemy(e,18,Math.sign(e.x-p.x)||1,1)}}if(p.t>.5)p.state='idle'}
+ else if(p.pc==='nurse'){if(!p.hitDone&&p.t>.12){p.hitDone=1;for(const e of st.en){if(Math.hypot(e.x-p.x,(e.y-p.y)*2)<150)hurtEnemy(e,18,Math.sign(e.x-p.x)||1,1)}
+   for(const q of pls)if(q!==p&&alive(q)&&Math.hypot(q.x-p.x,(q.y-p.y)*2)<170){q.hp=Math.min(q.max,q.hp+20);fx('txt',q.x,q.y-170,'隊友急救 +20')}}if(p.t>.5)p.state='idle'}
  else if(p.pc==='it'){if(p.t>.45)p.state='idle'}
  else{if(!p.hitDone&&p.t>.22){p.hitDone=1;st.shake=.4;for(let k=0;k<8;k++)fx('dust',p.x+p.face*R(40,150),p.y+R(-20,20));for(const e of st.en){const dx=(e.x-p.x)*p.face;if(dx>-40&&dx<175&&Math.abs(e.y-p.y)<52)hurtEnemy(e,36,p.face,1)}}if(p.t>.6)p.state='idle'}}
-function loseLife(){
+function loseLife(p){
  run.lives--;
  if(run.lives<=0){gameOver(false);return}
- pl.hp=pl.max;pl.state='idle';pl.inv=2.5;pl.z=0;pl.gauge=Math.max(pl.gauge,50);st.banner={txt:'補發學生證！剩 '+run.lives+' 命',t:1.8};
- for(const e of st.en)if(!e.dead&&Math.abs(e.x-pl.x)<220)down(e,Math.sign(e.x-pl.x)||1,.8)}
+ p.hp=p.max;p.state='idle';p.inv=2.5;p.z=0;p.gauge=Math.max(p.gauge,50);st.banner={txt:'補發學生證！剩 '+run.lives+' 命',t:1.8};
+ for(const e of st.en)if(!e.dead&&Math.abs(e.x-p.x)<220)down(e,Math.sign(e.x-p.x)||1,.8)}
 
-function updEnemy(e,dt,tokens){
+function pickTarget(e,dt){const live=pls.filter(alive);if(!live.length)return pls[0];e.retT=(e.retT||0)-dt;
+ if(!e.tgt||!alive(e.tgt)||e.retT<=0){e.tgt=live.reduce((a,b)=>Math.abs(b.x-e.x)+Math.abs(b.y-e.y)*2<Math.abs(a.x-e.x)+Math.abs(a.y-e.y)*2?b:a);e.retT=R(1.5,3)}
+ return e.tgt}
+function updEnemy(e,dt,tokens,maxTok){
  e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.cd-=dt;e.spcd-=dt;
- const p=pl,dx=p.x-e.x,dy=p.y-e.y,ad=Math.abs(dx),d=e.d;
+ const p=pickTarget(e,dt),dx=p.x-e.x,dy=p.y-e.y,ad=Math.abs(dx),d=e.d;
  const face=()=>{if(Math.abs(dx)>4)e.face=Math.sign(dx)};
  if(e.flee){e.x+=e.face*260*dt;e.moving=1;e.alpha=Math.max(0,1-e.t);return}
  if(e.state==='down'){e.z+=e.vz*dt;e.vz-=900*dt;e.x+=e.vx*dt;e.vx*=.93;if(!e.dead)e.x=clamp(e.x,cam+16,cam+W-16);if(e.z<=0){if(e.vz<-120&&!e.bounced){e.bounced=1;e.vz=110;fx('dust',e.x,e.y)}else{e.z=0;e.vz=0}}
   if(!e.dead&&e.t>1.05){e.state='chase';e.t=0;e.bounced=0;e.inv=.4;e.cd=R(.5,1)}return}
  if(e.state==='hurt'){e.x=clamp(e.x,cam+16,cam+W-16);if(e.t>.32){e.state='chase';e.t=0}return}
- if(p.state==='dead'||st.clearT){e.state='chase';if(ad<160){e.x-=Math.sign(dx)*40*dt}return}
- // boss 階段
+ if(!alive(p)||st.clearT){e.state='chase';e.moving=0;if(ad<160){e.x-=Math.sign(dx)*40*dt}return}
  if(e.kind==='principal'&&e.phase<2&&e.hp<e.max*(e.phase?.25:.55)){e.phase++;spawn('ta',-1);spawn(e.phase>1?'volley':'ta',1)}
  if(e.kind==='gboss'&&!e.phase&&e.hp<e.max*.5){e.phase=1;spawn('dog',-1);spawn('dog',1)}
  switch(e.state){
- case 'enter':face();e.x+=Math.sign(dx)*d.spd*1.2*dt;if(e.x>cam+40&&e.x<cam+W-40){e.state='chase';e.t=0}break;
+ case 'enter':face();e.x+=Math.sign(dx)*d.spd*1.2*dt;e.moving=1;if(e.x>cam+40&&e.x<cam+W-40){e.state='chase';e.t=0}break;
  case 'chase':{
   face();
-  const engaged=tokens<2||e.d.boss;
+  const engaged=tokens<maxTok||e.d.boss;
   const want=engaged?d.reach*.78:170+Math.abs(e.slot)*60;
   let tx=p.x-Math.sign(dx||1)*want;if(tx<cam+40||tx>cam+W-40)tx=p.x+Math.sign(dx||1)*want;tx=clamp(tx,cam+40,cam+W-40);const ty=p.y+(engaged?0:e.slot*30);
   const mx=tx-e.x,my=ty-e.y,sp=d.spd*(e.kind==='thug'?1:.9);
   if(Math.abs(mx)>6)e.x+=Math.sign(mx)*Math.min(Math.abs(mx),sp*dt*1.2);
   if(Math.abs(my)>4)e.y+=Math.sign(my)*Math.min(Math.abs(my),sp*.6*dt);
-  e.moving=Math.abs(mx)>6||Math.abs(my)>4;
-  if((d.boss||d.charger)&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(4.5,7);break}
-  if(e.proj&&e.cd<=0&&ad>150&&ad<560&&Math.abs(dy)<30&&(tokens<3||d.boss)){e.state='throw';e.t=0;break}
+  e.moving=Math.abs(mx)>6||Math.abs(my)>4?1:0;
+  if((d.boss||d.charger)&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(2.5,4);break}
+  if(e.proj&&e.cd<=0&&ad>150&&ad<560&&Math.abs(dy)<30&&(tokens<maxTok+1||d.boss)){e.state='throw';e.t=0;break}
   if(engaged&&e.cd<=0&&ad<d.reach+8&&Math.abs(dy)<22){e.state='windup';e.t=0}
   break}
- case 'windup':if(e.t>(e.kind==='dog'?.26:e.kind==='thug'?.32:.42)){e.state='attack';e.t=0;e.hitDone=0}break;
- case 'attack':if(!e.hitDone&&e.t>.05){e.hitDone=1;SFX.swing();if(ad<d.reach+10&&Math.abs(dy)<26&&Math.sign(dx)===e.face)hurtPlayer(e.dmg,e.face,d.boss&&Math.random()<.4)}
-  if(e.t>.32){e.state='chase';e.t=0;e.cd=d.boss?R(.7,1.3):R(1,2.1)}break;
+ case 'windup':e.moving=0;if(e.t>(e.kind==='dog'?.24:e.kind==='thug'?.27:.31)){e.state='attack';e.t=0;e.hitDone=0}break;
+ case 'attack':if(!e.hitDone&&e.t>.05){e.hitDone=1;SFX.swing();const kd=d.boss&&Math.random()<.6;for(const q of pls){const qx=q.x-e.x;if(Math.abs(qx)<d.reach+10&&Math.abs(q.y-e.y)<26&&Math.sign(qx)===e.face)hurtPlayer(q,e.dmg,e.face,kd)}}
+  if(e.t>.32){e.state='chase';e.t=0;e.cd=d.boss?R(.4,.8):R(.55,1.3)}break;
  case 'throw':face();if(e.t>.45&&!e.hitDone){e.hitDone=1;const n=e.kind==='principal'?3:1;for(let k=0;k<n;k++)st.pr.push({own:'e',x:e.x+e.face*40,y:e.y+(k-(n-1)/2)*34,vx:e.face*(e.kind==='principal'?300:340),dmg:Math.round(e.dmg*.8),life:3,r:0,img:e.proj});SFX.swing()}
-  if(e.t>.75){e.state='chase';e.t=0;e.hitDone=0;e.cd=R(1.6,2.8)}break;
- case 'chargeW':face();if(e.t>.65){e.state='charge';e.t=0;e.hitDone=0;e.cvx=e.face*430;st.shake=.1}break;
+  if(e.t>.75){e.state='chase';e.t=0;e.hitDone=0;e.cd=R(1.2,2.2)}break;
+ case 'chargeW':face();if(e.t>.65){e.state='charge';e.t=0;e.hitDone=0;e.hitSet=new Set();e.cvx=e.face*430;st.shake=.1}break;
  case 'charge':e.x+=e.cvx*dt;if(Math.random()<.4)fx(e.kind==='jipai'?'spark':'dust',e.x-e.face*30,e.y-(e.kind==='jipai'?50:0));
-  if(!e.hitDone&&Math.abs(p.x-e.x)<55&&Math.abs(dy)<30){e.hitDone=1;hurtPlayer(e.dmg+4,Math.sign(e.cvx),1)}
+  for(const q of pls){if(!e.hitSet.has(q)&&Math.abs(q.x-e.x)<55&&Math.abs(q.y-e.y)<30){e.hitSet.add(q);hurtPlayer(q,e.dmg+4,Math.sign(e.cvx),1)}}
   if(e.t>.75||e.x<cam+20||e.x>cam+W-20){e.state='chase';e.t=0;e.cd=R(.8,1.4)}break}
  e.y=clamp(e.y,st.floor[0],st.floor[1]);
  if(e.state!=='enter')e.x=clamp(e.x,cam+24,cam+W-24)}
@@ -648,25 +742,27 @@ function frameOf(e,isP){
  const moving=isP?s==='walk':(e.moving||s==='enter');
  if(moving)return{img:Math.floor(e.t*8)%2?f.run:f.idle,bob:Math.floor(e.t*8)%2?-3:0};
  return{img:f.idle,bob:Math.sin(e.t*4)*1.5}}
+const PCOL=['#4fc3ff','#ff6aa8'];
 function drawEnt(e,isP){
  const fr=frameOf(e,isP),img=fr.img;if(!img)return;
  const s=e.sc,w=img.width*s,h=img.height*s,X=Math.round(e.x-cam),Y=Math.round(e.y);
- cx.fillStyle='rgba(0,0,0,.32)';cx.beginPath();cx.ellipse(X,Y,(e.d&&e.d.boss?44:32)*(1-Math.min(.5,e.z/300)),8,0,0,7);cx.fill();
+ cx.fillStyle=isP&&run&&run.duo?PCOL[e.idx]+'66':'rgba(0,0,0,.32)';cx.beginPath();cx.ellipse(X,Y,(e.d&&e.d.boss?44:32)*(1-Math.min(.5,e.z/300)),8,0,0,7);cx.fill();
  if(e.alpha<=0)return;
  cx.save();
  const blink=(isP&&e.inv>0&&e.state!=='down'&&Math.floor(e.inv*14)%2)||(e.dead&&e.t>1&&Math.floor(e.t*12)%2);
- cx.globalAlpha=blink?.35:1;
+ cx.globalAlpha=blink?.35:Math.min(1,e.alpha==null?1:e.alpha);
  const dir=e.face*(e.nat||1);
  cx.translate(X,Y-e.z+(fr.bob||0));
  if(fr.lie){cx.translate(0,-w*.42);cx.scale(dir,1);cx.rotate(-Math.PI/2)}else{cx.scale(dir,1);if(fr.lean)cx.rotate(fr.lean)}
  const idleW=e.f.idle.width*s,off=fr.lie?0:(w-idleW)/2;
- const dx=-w/2+off,dy=fr.lie?-w*.5-h*.0:-h;
+ const dx=-w/2+off,dy=fr.lie?-w*.5:-h;
  cx.drawImage(img,fr.lie?-w/2:dx,fr.lie?-h:dy,w,h);
  if(e.flash>0){cx.globalAlpha=.85;cx.drawImage(white(img),fr.lie?-w/2:dx,fr.lie?-h:dy,w,h)}
  if(e.state==='chargeW'&&Math.floor(e.t*16)%2){cx.globalAlpha=.55;cx.drawImage(white(img,'#ff2040'),dx,dy,w,h)}
  cx.restore();
+ if(isP&&run&&run.duo&&!fr.lie){const me=(MODE==='host'||MODE==='guest')&&e.idx===meIdx();txt((me?'▼':'')+(e.idx+1)+'P',X,Y-e.z-h-10,16,PCOL[e.idx])}
  if(!isP&&e.state==='windup'){cx.font='900 30px "Noto Sans TC"';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#2a0d05';cx.strokeText('!',X,Y-h-12);cx.fillStyle='#ffe14a';cx.fillText('!',X,Y-h-12)}
- if(!isP&&!e.d.boss&&!e.dead&&e.hp<e.max){const bw=50;cx.fillStyle='#2a0d05';cx.fillRect(X-bw/2-1,Y+12,bw+2,6);cx.fillStyle='#ff5a3a';cx.fillRect(X-bw/2,Y+13,bw*e.hp/e.max,4)}}
+ if(!isP&&!e.d.boss&&!e.dead&&e.hp<e.max){const bw=50;cx.fillStyle='#2a0d05';cx.fillRect(X-bw/2-1,Y+12,bw+2,6);cx.fillStyle='#ff5a3a';cx.fillRect(X-bw/2,Y+13,bw*Math.max(0,e.hp)/e.max,4)}}
 function drawProj(p){
  const X=p.x-cam,Y=p.y-70;
  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(X,p.y,16,5,0,0,7);cx.fill();
@@ -674,7 +770,7 @@ function drawProj(p){
  if(p.img==='code'){cx.scale(Math.sign(p.vx)||1,1);const g=cx.createLinearGradient(-80,0,30,0);g.addColorStop(0,'rgba(80,255,240,0)');g.addColorStop(1,'#7dfcff');cx.fillStyle=g;cx.fillRect(-80,-16,110,32);cx.scale(Math.sign(p.vx)||1,1);cx.fillStyle='#e8ffff';cx.font='700 14px monospace';cx.textAlign='center';cx.fillText('</>{ }',0,5);cx.restore();return}
  cx.rotate(p.r);
  if(p.img==='ball'){cx.fillStyle='#fff';cx.strokeStyle='#2a0d05';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();cx.lineWidth=3;cx.strokeStyle='#d0142e';cx.beginPath();cx.arc(-6,-4,13,-.6,1.4);cx.stroke();cx.strokeStyle='#1d4fa8';cx.beginPath();cx.arc(7,6,13,2.6,4.4);cx.stroke()}
- else if(p.img.startsWith('paper:')){cx.fillStyle='#fff';cx.strokeStyle='#2a0d05';cx.lineWidth=2;cx.fillRect(-16,-20,32,40);cx.strokeRect(-16,-20,32,40);cx.fillStyle='#d0142e';cx.font='900 13px "Noto Sans TC"';cx.textAlign='center';cx.fillText(p.img.slice(6),0,5)}
+ else if(p.img.startsWith('paper:')){cx.fillStyle='#fff';cx.strokeStyle='#2a0d05';cx.lineWidth=2;cx.fillRect(-16,-20,32,40);cx.strokeRect(-16,-20,32,40);cx.fillStyle='#d0142e';cx.font='900 13px "Noto Sans TC"';cx.textAlign='center';cx.fillText(p.img.slice(6,10),0,5)}
  else{const i=IMG[p.img];if(i){const s=46/Math.max(i.width,i.height);cx.drawImage(i,-i.width*s/2,-i.height*s/2,i.width*s,i.height*s)}}
  cx.restore()}
 function drawItem(it){const i=IMG['i_'+it.k];if(!i)return;const s=44/Math.max(i.width,i.height),X=it.x-cam,b=Math.sin(it.t*5)*4;
@@ -684,38 +780,47 @@ function txt(t,x,y,size,fill,align='center',stroke='#2a0d05',font='"Noto Sans TC
 function drawFx(f){const k=f.t/f.life,X=f.x-cam;
  if(f.type==='spark'){cx.strokeStyle='#fff6a0';cx.lineWidth=4;cx.beginPath();for(let a=0;a<8;a++){const r1=6+k*10,r2=18+k*26,an=a*Math.PI/4;cx.moveTo(X+Math.cos(an)*r1,f.y+Math.sin(an)*r1);cx.lineTo(X+Math.cos(an)*r2,f.y+Math.sin(an)*r2)}cx.stroke()}
  else if(f.type==='num'){cx.globalAlpha=1-k;txt(String(f.v),X,f.y,24,f.col||'#fff',undefined,undefined,'"Press Start 2P"',400);cx.globalAlpha=1}
- else if(f.type==='txt'){cx.globalAlpha=Math.min(1,(1-k)*3);txt(f.v,X,f.y,22,'#ffe14a');cx.globalAlpha=1}
+ else if(f.type==='txt'){cx.globalAlpha=Math.min(1,(1-k)*3);txt(String(f.v),X,f.y,22,'#ffe14a');cx.globalAlpha=1}
  else if(f.type==='dust'){cx.globalAlpha=1-k;cx.fillStyle='#e8d6b8';cx.beginPath();cx.arc(X,f.y-6-k*10,6+k*14,0,7);cx.fill();cx.globalAlpha=1}
- else if(f.type==='ring'){cx.globalAlpha=1-k;cx.strokeStyle='#ff7a1a';cx.lineWidth=6;cx.beginPath();cx.ellipse(X,f.y+60,40+k*140,12+k*40,0,0,7);cx.stroke();cx.globalAlpha=1;txt(f.v,X,f.y-110-k*20,30,'#fff')}}
+ else if(f.type==='ring'){cx.globalAlpha=1-k;cx.strokeStyle='#ff7a1a';cx.lineWidth=6;cx.beginPath();cx.ellipse(X,f.y+60,40+k*140,12+k*40,0,0,7);cx.stroke();cx.globalAlpha=1;txt(String(f.v),X,f.y-110-k*20,30,'#fff')}}
 function bar(x,y,w,h,v,col,bg='#2a0d05'){cx.fillStyle=bg;cx.fillRect(x-2,y-2,w+4,h+4);cx.fillStyle='#4a2418';cx.fillRect(x,y,w,h);cx.fillStyle=col;cx.fillRect(x,y,w*clamp(v,0,1),h)}
+function drawPBox(p,x,lives){
+ const c=PC[p.pc];
+ cx.fillStyle='rgba(20,10,6,.72)';cx.fillRect(x,10,330,86);cx.strokeStyle=run.duo?PCOL[p.idx]:'#ff7a1a';cx.lineWidth=2;cx.strokeRect(x,10,330,86);
+ const im=p.f.idle,s=70/im.height;cx.drawImage(im,x+8,18,im.width*s,70);
+ txt((run.duo?(p.idx+1)+'P ':'')+p.name,x+80,34,18,'#fff','left');txt(c.dept,x+320,34,13,'#ffb86b','right',undefined,undefined,700);
+ bar(x+80,44,240,14,p.hp/p.max,p.hp/p.max<.3?'#ff3d6e':'#5ee06a');
+ bar(x+80,66,240,8,p.gauge/100,p.gauge>=50?'#ffc23a':'#b87a2a');
+ txt('熱血',x+80,90,12,'#ffd9b0','left',undefined,undefined,700);
+ if(lives){const id=IMG.i_student_id_card;for(let i=0;i<Math.min(run.lives,6);i++)cx.drawImage(id,x+130+i*28,80,24,17)}
+ if(p.atkUp>0)txt('攻擊UP '+Math.ceil(p.atkUp),x+320,90,12,'#ff9ab0','right');
+ if(p.spdUp>0)txt('加速 '+Math.ceil(p.spdUp),p.atkUp>0?x+240:x+320,90,12,'#9ae0ff','right')}
 function drawHUD(){
- const c=PC[pl.pc];
- cx.fillStyle='rgba(20,10,6,.72)';cx.fillRect(10,10,330,86);cx.strokeStyle='#ff7a1a';cx.lineWidth=2;cx.strokeRect(10,10,330,86);
- const im=pl.f.idle,s=70/im.height;cx.drawImage(im,18,18,im.width*s,70);
- txt(run.name,90,34,18,'#fff','left');txt(c.dept,330,34,13,'#ffb86b','right',undefined,undefined,700);
- bar(90,44,240,14,pl.hp/pl.max,pl.hp/pl.max<.3?'#ff3d6e':'#5ee06a');
- bar(90,66,240,8,pl.gauge/100,pl.gauge>=50?'#ffc23a':'#b87a2a');
- txt('熱血',90,90,12,'#ffd9b0','left',undefined,undefined,700);
- const id=IMG.i_student_id_card;for(let i=0;i<Math.min(run.lives,6);i++)cx.drawImage(id,140+i*28,80,24,17);
- if(pl.atkUp>0)txt('攻擊UP '+Math.ceil(pl.atkUp),330,90,12,'#ff9ab0','right');
- if(pl.spdUp>0)txt('加速 '+Math.ceil(pl.spdUp),pl.atkUp>0?250:330,90,12,'#9ae0ff','right');
- // 中央
- txt(st.s.t,W/2,36,24,'#fff');
+ const score=String(Math.max(0,run.total+st.stats.points)).padStart(7,'0');
+ if(!run.duo){
+  drawPBox(pls[0],10,true);
+  txt(st.s.t,W/2,36,24,'#fff');
+  txt(score,W-16,40,20,'#ffe14a','right',undefined,'"Press Start 2P"',400);
+  txt('累積分數',W-16,62,13,'#ffd9b0','right',undefined,undefined,700);
+  if(st.combo>1){const sz=26+Math.min(14,st.combo);txt(st.combo+' HIT',W-16,100,sz,'#ff7a1a','right',undefined,'"Press Start 2P"',400)}
+ }else{
+  drawPBox(pls[0],10,false);if(pls[1])drawPBox(pls[1],620,false);
+  txt(st.s.t,W/2,34,22,'#fff');
+  txt(score,W/2,60,16,'#ffe14a','center',undefined,'"Press Start 2P"',400);
+  const id=IMG.i_student_id_card,n=Math.min(Math.max(0,run.lives),8),x0=W/2-n*14;for(let i=0;i<n;i++)cx.drawImage(id,x0+i*28,70,24,17);
+  if(st.combo>1){const sz=24+Math.min(14,st.combo);txt(st.combo+' HIT',W/2,124,sz,'#ff7a1a','center',undefined,'"Press Start 2P"',400)}
+ }
  if(st.phase===1){if(Math.floor(st.warnT*6)%2){cx.fillStyle='rgba(255,30,50,.18)';cx.fillRect(0,0,W,H)}}
- // 右
- txt(String(run.total+st.stats.points).padStart(7,'0'),W-16,40,20,'#ffe14a','right',undefined,'"Press Start 2P"',400);
- txt('累積分數',W-16,62,13,'#ffd9b0','right',undefined,undefined,700);
- if(st.combo>1){const sz=26+Math.min(14,st.combo);txt(st.combo+' HIT',W-16,100,sz,'#ff7a1a','right',undefined,'"Press Start 2P"',400)}
  const b=st.boss;
- if(b&&!b.dead){const bw=520;txt(b.name,W/2-bw/2,H-36,16,'#fff','left');bar(W/2-bw/2,H-28,bw,14,b.hp/b.max,'#ff3d3d')}
+ if(b&&!b.dead){const bw=520;txt(b.name,W/2-bw/2,H-36,16,'#fff','left');bar(W/2-bw/2,H-28,bw,14,Math.max(0,b.hp)/b.max,'#ff3d3d')}
  if(st.banner){const k=st.banner.t;cx.globalAlpha=Math.min(1,k*3);cx.fillStyle='rgba(20,8,4,.55)';cx.fillRect(0,H/2-56,W,84);txt(st.banner.txt,W/2,H/2+4,46,'#fff');cx.globalAlpha=1}}
 function render(){
- if(!st){return}
+ if(!st)return;
  const sh=st.shake>0?st.shake*14:0;
  cx.save();cx.translate(R(-sh,sh),R(-sh,sh));
  drawBG(st.bg,st.s.tint);
  for(const it of st.it)drawItem(it);
- const ents=[...st.en.map(e=>[e,0]),[pl,1]].sort((a,b)=>a[0].y-b[0].y);
+ const ents=[...st.en.map(e=>[e,0]),...pls.map(p=>[p,1])].sort((a,b)=>a[0].y-b[0].y);
  for(const [e,isP] of ents)drawEnt(e,isP);
  for(const p of st.pr)drawProj(p);
  for(const f of st.fx)drawFx(f);
@@ -726,105 +831,247 @@ function render(){
 let tt=0;
 function renderTitle(dt){tt+=dt;cx.drawImage(IMG.bg_gate,0,0,W,H);cx.fillStyle='rgba(30,10,4,.35)';cx.fillRect(0,0,W,H);
  const row=['japanese_student','nursing_student','it_student','design_student'],ens=['campus_guard','dog','prof2','delinquent','principal'];
- row.forEach((k,i)=>{const f=FR(k),im=Math.floor(tt*3+i)%4===0?f.attack:f.idle,s=118/f.idle.height;cx.drawImage(im,70+i*95-((im.width-f.idle.width)*s)/2,H-150-im.height*s+118+Math.sin(tt*3+i)*2,im.width*s,im.height*s)});
- ens.forEach((k,i)=>{const f=FR(k),im=f.idle,s=(k==='principal'?150:k==='dog'?78:120)/im.height,x=W-100-i*95;cx.save();cx.translate(x,H-32);cx.scale(k==='thug'?1:-1,1);cx.drawImage(im,-im.width*s/2,-im.height*s+Math.sin(tt*3+i)*2,im.width*s,im.height*s);cx.restore()})}
+ row.forEach((k,i)=>{const f=FR(k);if(!f.idle)return;const im=Math.floor(tt*3+i)%4===0?f.attack:f.idle,s=118/f.idle.height;cx.drawImage(im,70+i*95-((im.width-f.idle.width)*s)/2,H-150-im.height*s+118+Math.sin(tt*3+i)*2,im.width*s,im.height*s)});
+ ens.forEach((k,i)=>{const f=FR(k),im=f.idle;if(!im)return;const s=(k==='principal'?150:k==='dog'?78:120)/im.height,x=W-100-i*95;cx.save();cx.translate(x,H-32);cx.scale(k==='thug'?1:-1,1);cx.drawImage(im,-im.width*s/2,-im.height*s+Math.sin(tt*3+i)*2,im.width*s,im.height*s);cx.restore()})}
 
 /* ---------- 結算 ---------- */
 function finishStage(){
- const s=st.stats,i=st.i,par=70+st.need*9+i*10,t=Math.round(st.time);
- const bTime=Math.max(0,Math.round((par-t)*30)),bHp=Math.round(pl.hp)*10,bNo=s.dmg===0?3000:0,bCombo=s.maxCombo*50;
- const mainS=Math.round(clamp(100-s.dmg*.3-Math.max(0,t-par)*.22+Math.min(6,s.maxCombo/3),60,100));
- const peS=Math.round(clamp(60+s.ko*2.5+s.maxCombo*.8,60,100));
- const svS=Math.round(clamp(62+s.items*7+pl.hp/pl.max*18,60,100));
+ const s=st.stats,i=st.i,par=70+st.need*9+i*10,t=Math.round(st.time),n=pls.length;
+ const hpSum=pls.reduce((a,p)=>a+Math.max(0,p.hp),0),hpR=pls.reduce((a,p)=>a+Math.max(0,p.hp)/p.max,0)/n;
+ const bTime=Math.max(0,Math.round((par-t)*30)),bHp=Math.round(hpSum/n)*10,bNo=s.dmg===0?3000:0,bCombo=s.maxCombo*50;
+ const mainS=Math.round(clamp(100-s.dmg*.3/n-Math.max(0,t-par)*.22+Math.min(6,s.maxCombo/3),60,100));
+ const peS=Math.round(clamp(60+s.ko*2.5/n+s.maxCombo*.8,60,100));
+ const svS=Math.round(clamp(62+s.items*7/n+hpR*18,60,100));
  const rows=SEMS[i].boss==='prof'?[[PROF[SEMS[i].p].course,PROF[SEMS[i].p].name,3,mainS]]:[[SEMS[i].course,SEMS[i].teacher,3,mainS]];
  rows.push(['體育：街頭格鬥','體育室',2,peS],['服務學習：一中街巡守','學務處',1,svS]);
  let gp=0,cr=0;rows.forEach(r=>{gp+=grade(r[3])[2]*r[2];cr+=r[2]});
  const semGPA=gp/cr,bGPA=Math.round(semGPA*500);
  const stageTotal=s.points+bCombo+bTime+bHp+bNo+bGPA;
- run.total+=stageTotal;run.gp+=gp;run.cr+=cr;run.sem++;run.hp=Math.min(pl.max,pl.hp+40);run.gauge=pl.gauge;
- const cum=run.gp/run.cr,last=run.sem>=SEMS.length;
- const B=[['擊倒 ‧ 打擊分數',s.points],['最高連擊 '+s.maxCombo+' HIT ×50',bCombo],['時間加分（'+t+' 秒）',bTime],['剩餘體力加分',bHp],['無傷加分',bNo],['學期 GPA 加分',bGPA]];
- $('sheet').innerHTML=`<header><div><h2>國立臺中科技大學　學期成績單</h2><div style="font-size:1.5cqw">${esc(SEMS[i].t)}　第 ${i+1} 學期</div></div><div class="meta">姓名：${esc(run.name)}<br>學號：${esc(run.sid)}　${esc(PC[run.pc].dept)}</div></header>
- <div class="stamp">${mainS>=90?'優秀':'及格'}</div>
- <table><thead><tr><th>科目</th><th>授課</th><th>學分</th><th>分數</th><th>等第</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="gr">${grade(r[3])[1]}</td></tr>`).join('')}</tbody></table>
- <div class="cols"><div class="bd">${B.map(b=>`<div><span>${esc(b[0])}</span><span>+${b[1].toLocaleString()}</span></div>`).join('')}<div class="tot"><span>本學期總分</span><span data-c="${stageTotal}">0</span></div><div><span>累積總分</span><span>${run.total.toLocaleString()}</span></div></div>
- <div class="gpa"><span>學期 GPA</span><b>${semGPA.toFixed(2)}</b><span>累計 GPA ${cum.toFixed(2)} ‧ 已修 ${run.cr} 學分</span></div></div>
- <div class="row"><button class="btn" id="bNext">${last?'參加畢業典禮 ▶':'前往 '+esc(SEMS[run.sem].t)+' ▶'}</button></div>`;
+ run.total+=stageTotal;run.gp+=gp;run.cr+=cr;run.sem++;
+ run.players.forEach((rp,k)=>{const p=pls[k];if(!p)return;rp.hp=p.hp<=0?Math.round(p.max*.5):Math.min(p.max,p.hp+25);rp.gauge=p.gauge});
+ const d={i,rows,B:[['擊倒 ‧ 打擊分數',s.points],['最高連擊 '+s.maxCombo+' HIT ×50',bCombo],['時間加分（'+t+' 秒）',bTime],['剩餘體力加分',bHp],['無傷加分',bNo],['學期 GPA 加分',bGPA]],
+  stageTotal,total:run.total,semGPA:+semGPA.toFixed(2),cum:+(run.gp/run.cr).toFixed(2),cr:run.cr,last:run.sem>=SEMS.length,stamp:mainS>=90?'優秀':'及格',
+  who:run.team.map(m=>m.name).join('＆'),dept:run.team.map(m=>m.dept).join('／'),sid:run.duo?'':run.sid};
+ showReport(d);if(MODE==='host')netUI({sc:'report',rep:d,sem:run.sem})}
+function showReport(d){
+ const num=v=>Number.isFinite(+v)?+v:0,i=clamp(num(d.i),0,7),rows=Array.isArray(d.rows)?d.rows.slice(0,3):[],B=Array.isArray(d.B)?d.B.slice(0,6):[],last=!!d.last,g=MODE==='guest';
+ $('sheet').innerHTML=`<header><div><h2>國立臺中科技大學　學期成績單</h2><div style="font-size:1.5cqw">${esc(SEMS[i].t)}　第 ${i+1} 學期</div></div><div class="meta">姓名：${esc(d.who)}<br>${d.sid?'學號：'+esc(d.sid)+'　':''}${esc(d.dept)}</div></header>
+ <div class="stamp">${d.stamp==='優秀'?'優秀':'及格'}</div>
+ <table><thead><tr><th>科目</th><th>授課</th><th>學分</th><th>分數</th><th>等第</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${num(r[2])}</td><td class="n">${num(r[3])}</td><td class="gr">${grade(num(r[3]))[1]}</td></tr>`).join('')}</tbody></table>
+ <div class="cols"><div class="bd">${B.map(b=>`<div><span>${esc(b[0])}</span><span>+${num(b[1]).toLocaleString()}</span></div>`).join('')}<div class="tot"><span>本學期總分</span><span data-c="${num(d.stageTotal)}">0</span></div><div><span>累積總分</span><span>${num(d.total).toLocaleString()}</span></div></div>
+ <div class="gpa"><span>學期 GPA</span><b>${num(d.semGPA).toFixed(2)}</b><span>累計 GPA ${num(d.cum).toFixed(2)} ‧ 已修 ${num(d.cr)} 學分</span></div></div>
+ <div class="row"><button class="btn" id="bNext" ${g?'disabled':''}>${g?'等待房主…':last?'參加畢業典禮 ▶':'前往 '+esc(SEMS[Math.min(7,i+1)].t)+' ▶'}</button></div>`;
  go('report');
  const el=$('sheet').querySelector('[data-c]'),tgt=+el.dataset.c,t0=performance.now();
  (function cnt(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(tgt*k).toLocaleString();if(k<1)requestAnimationFrame(cnt)})(t0);
- $('bNext').onclick=()=>{if(last)gameOver(true);else openIntro()};
- setTimeout(()=>$('bNext')&&$('bNext').focus(),60)}
+ $('bNext').onclick=()=>{if(g)return;if(last)gameOver(true);else openIntro()};
+ if(!g)setTimeout(()=>$('bNext')&&$('bNext').focus(),60)}
 
-let lastEntry=null;
+let lastEntry=null,lastKind='solo';
+function showEnd(grad,title,text){
+ $('eT').textContent=title;$('eT').style.color=grad?'#ffe14a':'#ff5a6e';$('eP').textContent=text;
+ const g=MODE==='guest';$('bAgain').disabled=g;$('bAgain').textContent=g?'等待房主…':MODE==='host'?'再來一場 ▶':'再讀一次大學';
+ st=null;go('end');setTimeout(()=>$('bToBoard').focus(),60)}
 function gameOver(grad){
+ if(!run)return;
  if(!grad&&st&&scene==='play'){run.total+=st.stats.points}
- const cum=run.cr?run.gp/run.cr:0;
+ const cum=run.cr?run.gp/run.cr:0,who=run.team.map(m=>m.name).join('＆'),dept=run.team.map(m=>m.dept).join('／');
  SFX[grad?'clear':'over']();
- lastEntry={id:Date.now().toString(36)+R(0,1).toString(36).slice(2,6),name:run.name,dept:PC[run.pc].dept,score:run.total,sem:run.sem,gpa:+cum.toFixed(2),grad:grad?1:0,ts:Date.now()};
- $('eT').textContent=grad?'畢業快樂！':'退學通知';
- $('eT').style.color=grad?'#ffe14a':'#ff5a6e';
- $('eP').textContent=grad?`${run.name} 同學打倒了校長，以累計 GPA ${cum.toFixed(2)} 從中科大畢業！總分 ${run.total.toLocaleString()} 分。`:`${run.name} 同學在 ${SEMS[Math.min(run.sem,7)].t} 被當掉了…完成 ${run.sem} 個學期，總分 ${run.total.toLocaleString()} 分。`;
- st=null;go('end');saveScore(lastEntry);setTimeout(()=>$('bToBoard').focus(),60)}
-$('bToBoard').onclick=()=>openBoard();
-$('bBoard1').onclick=()=>{lastEntry=null;openBoard()};
-$('bAgain').onclick=()=>{$('bStart').click()};
-$('bHome').onclick=()=>go('title');
+ const id=Date.now().toString(36)+R(0,1).toString(36).slice(2,6),base={id,score:run.total,sem:run.sem,gpa:+cum.toFixed(2),grad:grad?1:0,ts:Date.now()};
+ if(run.duo){lastKind='duo';lastEntry={...base,n1:run.team[0].name,n2:(run.team[1]||{}).name||'?',d1:run.team[0].dept,d2:(run.team[1]||{}).dept||''}}
+ else{lastKind='solo';lastEntry={...base,name:run.team[0].name,dept:run.team[0].dept}}
+ const title=grad?'畢業快樂！':'退學通知';
+ const text=grad?`${who} ${run.duo?'兩位同學聯手':'同學'}打倒了校長，以累計 GPA ${cum.toFixed(2)} 從中科大畢業！總分 ${run.total.toLocaleString()} 分。`:`${who} ${run.duo?'兩位':''}同學在 ${SEMS[Math.min(run.sem,7)].t} 被當掉了…完成 ${run.sem} 個學期，總分 ${run.total.toLocaleString()} 分。`;
+ if(MODE==='host')netUI({sc:'end',end:{grad:grad?1:0,title,text}});
+ showEnd(grad,title,text);saveScore(lastEntry,lastKind)}
+$('bToBoard').onclick=()=>openBoard(lastKind);
+$('bBoard1').onclick=()=>{lastEntry=null;openBoard('solo')};
+$('bAgain').onclick=()=>{if(MODE==='guest')return;if(MODE==='host'){netAgain();return}if(MODE==='local')openSign('local');else $('bStart').click()};
+$('bHome').onclick=()=>{if(NET.on)netLeave();MODE='solo';go('title')};
 
 /* ---------- 排行榜 ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const FB_BASE='https://www.gstatic.com/firebasejs/10.14.1/';
 const FBC=window.FB_CONFIG||{};let FB=null,boardUnsub=null;
 const fbReady=(async()=>{if(!FBC.apiKey||!FBC.projectId||window.claude)return;
- try{const B='https://www.gstatic.com/firebasejs/10.14.1/';const [app,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]);
-  FB={db:fs.getFirestore(app.initializeApp(FBC)),fs}}catch(e){console.warn('Firebase 載入失敗',e);FB=null}})();
+ try{const [app,fs]=await Promise.all([import(FB_BASE+'firebase-app.js'),import(FB_BASE+'firebase-firestore.js')]);
+  const a=app.initializeApp(FBC);FB={app:a,db:fs.getFirestore(a),fs}}catch(e){console.warn('Firebase 載入失敗',e);FB=null}})();
 let DB=null,UID=null,dbReady=null;
 dbReady=(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db'),u=await claude.use('user');if(db&&u){UID=await u.id();if(UID)DB=db}}catch(e){DB=null}})();
-const LK='ntcust_board_v1';
-function localGet(){try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return[]}}
-function localPut(a){try{localStorage.setItem(LK,JSON.stringify(a.slice(0,50)))}catch(e){}}
-function clean(r){if(!r||typeof r!=='object')return null;const n=x=>Number.isFinite(+x)?+x:0;return{id:String(r.id||'').slice(0,20),name:String(r.name||'?').slice(0,10),dept:String(r.dept||'').slice(0,10),score:n(r.score),sem:clamp(n(r.sem),0,8),gpa:clamp(n(r.gpa),0,4.3),grad:r.grad?1:0,ts:n(r.ts)}}
-async function saveScore(e){
- const loc=localGet();loc.push(e);loc.sort((a,b)=>b.score-a.score);localPut(loc);
+const LK={solo:'ntcust_board_v1',duo:'ntcust_duo_v1'};
+function localGet(kind){try{return JSON.parse(localStorage.getItem(LK[kind])||'[]')}catch(e){return[]}}
+function localPut(kind,a){try{localStorage.setItem(LK[kind],JSON.stringify(a.slice(0,50)))}catch(e){}}
+const S10=v=>String(v==null?'':v).slice(0,10);
+function clean(r,kind='solo'){if(!r||typeof r!=='object')return null;const n=x=>Number.isFinite(+x)?+x:0;
+ const o={id:String(r.id||'').slice(0,20),score:n(r.score),sem:clamp(n(r.sem),0,8),gpa:clamp(n(r.gpa),0,4.3),grad:r.grad?1:0,ts:n(r.ts)};
+ if(kind==='duo')return{...o,n1:S10(r.n1)||'?',n2:S10(r.n2)||'?',d1:S10(r.d1),d2:S10(r.d2)};
+ return{...o,name:S10(r.name)||'?',dept:S10(r.dept)}}
+async function saveScore(e,kind){
+ const loc=localGet(kind);loc.push(e);loc.sort((a,b)=>b.score-a.score);localPut(kind,loc);
  await Promise.race([fbReady,wait(6000)]);
- if(FB){try{const f=FB.fs;await f.setDoc(f.doc(FB.db,'scores',e.id),{name:String(e.name).slice(0,10),dept:String(e.dept).slice(0,10),score:Math.max(0,Math.round(e.score)),sem:Math.round(e.sem),gpa:Number(e.gpa)||0,grad:e.grad?1:0,ts:Math.round(e.ts)})}catch(err){console.warn('分數上傳失敗',err)}return}
- await Promise.race([dbReady,new Promise(r=>setTimeout(r,4000))]);
+ const common={score:Math.max(0,Math.round(e.score)),sem:Math.round(e.sem),gpa:Number(e.gpa)||0,grad:e.grad?1:0,ts:Math.round(e.ts)};
+ if(FB){try{const f=FB.fs;
+  if(kind==='duo')await f.setDoc(f.doc(FB.db,'duo',e.id),{n1:S10(e.n1),n2:S10(e.n2),d1:S10(e.d1),d2:S10(e.d2),...common});
+  else await f.setDoc(f.doc(FB.db,'scores',e.id),{name:S10(e.name),dept:S10(e.dept),...common})}catch(err){console.warn('分數上傳失敗',err)}return}
+ if(kind!=='solo')return;
+ await Promise.race([dbReady,wait(4000)]);
  if(!DB)return;
- try{const ref=DB.collection('scores').doc(UID),snap=await ref.get();const runs=snap.exists&&Array.isArray(snap.data().runs)?snap.data().runs.map(clean).filter(Boolean):[];
+ try{const ref=DB.collection('scores').doc(UID),snap=await ref.get();const runs=snap.exists&&Array.isArray(snap.data().runs)?snap.data().runs.map(r=>clean(r)).filter(Boolean):[];
   runs.push(e);runs.sort((a,b)=>b.score-a.score);await ref.set({runs:runs.slice(0,10)})}catch(err){}}
-function renderBoard(all,label){
+let boardKind='solo';
+function renderBoard(all,label,kind){
  $('bSrc').textContent=label;
  if(!all.length){$('bTable').innerHTML='<div class="empty">還沒有人報到，成為第一位挑戰者吧！</div>';return}
- $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>姓名</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
-async function openBoard(){
- go('board');$('bSrc').textContent='讀取中…';$('bTable').innerHTML='';
- let all=localGet().map(clean).filter(Boolean),shared=false;
+ const who=r=>kind==='duo'?`${esc(r.n1)} ＆ ${esc(r.n2)}`:esc(r.name),dep=r=>kind==='duo'?`${esc(r.d1)}／${esc(r.d2)}`:esc(r.dept);
+ $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>${kind==='duo'?'隊伍':'姓名'}</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${who(r)}</td><td>${dep(r)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
+async function openBoard(kind){
+ kind=kind||boardKind;boardKind=kind;
+ $('tbSolo').setAttribute('aria-pressed',kind==='solo');$('tbDuo').setAttribute('aria-pressed',kind==='duo');
+ if(scene!=='board')go('board');if(boardUnsub){boardUnsub();boardUnsub=null}
+ $('bSrc').textContent='讀取中…';$('bTable').innerHTML='';
+ let all=localGet(kind).map(r=>clean(r,kind)).filter(Boolean),shared=false;
+ const name=kind==='duo'?'雙人':'單人';
  await Promise.race([fbReady,wait(6000)]);
+ if(boardKind!==kind)return;
  if(FB&&scene==='board'){
   const f=FB.fs,localTop=()=>all.sort((a,b)=>b.score-a.score).slice(0,10);let got=false;
-  const to=setTimeout(()=>{if(!got)renderBoard(localTop(),'線上排行榜連線失敗，先顯示本機紀錄')},10000);
-  if(boardUnsub)boardUnsub();
-  boardUnsub=f.onSnapshot(f.query(f.collection(FB.db,'scores'),f.orderBy('score','desc'),f.limit(10)),snap=>{got=true;clearTimeout(to);
-   renderBoard(snap.docs.map(d=>clean({id:d.id,...d.data()})).filter(Boolean),'全體玩家線上排行榜 ‧ 前 10 名 ‧ 即時更新')},
-   err=>{got=true;clearTimeout(to);console.warn(err);renderBoard(localTop(),'線上排行榜暫時無法讀取，先顯示本機紀錄')});
+  const to=setTimeout(()=>{if(!got)renderBoard(localTop(),'線上排行榜連線失敗，先顯示本機紀錄',kind)},10000);
+  boardUnsub=f.onSnapshot(f.query(f.collection(FB.db,kind==='duo'?'duo':'scores'),f.orderBy('score','desc'),f.limit(10)),snap=>{got=true;clearTimeout(to);
+   renderBoard(snap.docs.map(d=>clean({id:d.id,...d.data()},kind)).filter(Boolean),`全體玩家${name}排行榜 ‧ 前 10 名 ‧ 即時更新`,kind)},
+   err=>{got=true;clearTimeout(to);console.warn(err);renderBoard(localTop(),'線上排行榜暫時無法讀取，先顯示本機紀錄',kind)});
   return}
- await Promise.race([dbReady,new Promise(r=>setTimeout(r,3000))]);
- if(DB){try{const snap=await Promise.race([DB.collection('scores').get(),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);shared=true;for(const d of snap.docs){const v=d.data();if(Array.isArray(v.runs))all.push(...v.runs.map(clean).filter(Boolean))}}catch(e){}}
- const seen=new Set();all=all.filter(r=>{const k=r.id||r.name+r.ts;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.score-a.score).slice(0,10);
- $('bSrc').textContent=shared?'全體玩家共享排行榜 ‧ 前 10 名':'本機排行榜 ‧ 前 10 名';
- if(!all.length){$('bTable').innerHTML='<div class="empty">還沒有人報到，成為第一位挑戰者吧！</div>';return}
- $('bTable').innerHTML=`<table><thead><tr><th>名次</th><th>姓名</th><th>科系</th><th>學期</th><th>GPA</th><th style="text-align:right">總分</th></tr></thead><tbody>${all.map((r,i)=>`<tr class="${lastEntry&&r.id===lastEntry.id?'me':''}"><td class="rk">${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.dept)}</td><td class="n">${r.grad?'畢業':r.sem+'/8'}</td><td class="n">${r.gpa.toFixed(2)}</td><td class="n">${r.score.toLocaleString()}</td></tr>`).join('')}</tbody></table>`}
+ if(kind==='solo'){await Promise.race([dbReady,wait(3000)]);
+  if(DB){try{const snap=await Promise.race([DB.collection('scores').get(),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);shared=true;for(const d of snap.docs){const v=d.data();if(Array.isArray(v.runs))all.push(...v.runs.map(r=>clean(r)).filter(Boolean))}}catch(e){}}}
+ const seen=new Set();all=all.filter(r=>{const k=r.id||r.ts;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.score-a.score).slice(0,10);
+ renderBoard(all,(shared?'全體玩家共享':'本機')+name+'排行榜 ‧ 前 10 名',kind)}
+$('tbSolo').onclick=()=>openBoard('solo');$('tbDuo').onclick=()=>openBoard('duo');
+
+/* ---------- 線上雙人 ---------- */
+const NET={on:false,role:null,code:'',me:null,peer:null,started:false,unsubs:[],sendT:0,fxq:[],sfxq:[],lastA:0,lastS:0,inA:0,inS:0,inT:0,inTimer:null,busy:false};
+const SN=['idle','walk','attack','special','hurt','down','dead','enter','chase','windup','throw','chargeW','charge'];
+const KINDS=Object.keys(EN);
+async function rtdb(){await Promise.race([fbReady,wait(8000)]);if(!FB)throw new Error('firebase');if(!FB.rt){FB.rt=await import(FB_BASE+'firebase-database.js');FB.rdb=FB.rt.getDatabase(FB.app,FBC.databaseURL)}return FB.rt}
+const rref=p=>FB.rt.ref(FB.rdb,'rooms/'+NET.code+(p?'/'+p:''));
+function lobbyErr(t){$('lbErr').textContent=t;$('bLobbyGo').disabled=true}
+function slotHTML(p,tag){if(!p)return`<span class="tag2">${tag}</span><em>等待隊友加入…</em>`;const pc=PC[p.pc]?p.pc:'jp';return`<span class="tag2">${tag}</span><img src="assets/c_${PC[pc].key}_idle.png" alt=""><b></b><small>${PC[pc].dept}</small>`}
+function lobbyRender(){
+ const host=NET.role==='host',P1=host?NET.me:NET.peer,P2=host?NET.peer:NET.me;
+ $('lbCode').textContent=NET.code||'····';
+ $('lbP1').innerHTML=slotHTML(P1,'1P');$('lbP2').innerHTML=slotHTML(P2,'2P');
+ if(P1)$('lbP1').querySelector('b').textContent=S10(P1.n);if(P2)$('lbP2').querySelector('b').textContent=S10(P2.n);
+ $('lbHint').textContent=host?(NET.peer?'隊友到齊了！按「開始遊戲」出發。':'把房號告訴朋友，請他在「雙人合作 → 線上：加入房間」輸入，或直接傳邀請連結。'):'已加入房間，等待房主開始遊戲…';
+ $('bLobbyGo').hidden=!host;$('bLobbyGo').disabled=!(host&&NET.peer);$('bCopy').hidden=!host||!NET.code}
+async function netHost(name,pc){
+ NET.role='host';NET.me={n:name,pc};NET.peer=null;NET.code='';$('lbErr').textContent='建立房間中…';lobbyRender();go('lobby');
+ try{const r=await rtdb();
+  for(let k=0;k<10&&!NET.code;k++){const code=String(RI(1000,9999)),ref=r.ref(FB.rdb,'rooms/'+code);
+   const res=await r.runTransaction(ref,cur=>cur?undefined:{h:{n:name,pc},ts:Date.now()});if(res.committed)NET.code=code}
+  if(!NET.code)throw new Error('code');
+  NET.on=true;MODE='host';$('lbErr').textContent='';
+  r.onDisconnect(rref()).remove();
+  NET.unsubs.push(r.onValue(rref('g'),s=>{const had=!!NET.peer,v=s.val();NET.peer=v&&typeof v==='object'?{n:S10(v.n)||'2P',pc:PC[v.pc]?v.pc:'jp'}:null;lobbyRender();
+   if(had&&!NET.peer&&NET.started){toast('隊友離線了，你可以繼續一個人打下去。',5000);peerLeft()}}));
+  NET.unsubs.push(r.onValue(rref('i'),s=>{const v=s.val();if(!v)return;const K=IN[1].K,k=+v.k||0;K.left=k&1?1:0;K.right=k&2?1:0;K.up=k&4?1:0;K.down=k&8?1:0;
+   if((+v.a||0)>NET.lastA)IN[1].P.add('atk');if((+v.s||0)>NET.lastS)IN[1].P.add('sp');NET.lastA=+v.a||0;NET.lastS=+v.s||0}));
+  lobbyRender();
+ }catch(e){console.warn(e);lobbyErr('無法建立房間，請確認網路連線後再試一次。')}}
+async function netJoin(code,name,pc){
+ NET.role='guest';NET.me={n:name,pc};NET.peer=null;NET.code=code;$('lbErr').textContent='連線中…';lobbyRender();go('lobby');
+ try{const r=await rtdb(),snap=await r.get(rref());
+  if(!snap.exists()){lobbyErr('找不到這個房號，請確認後再試一次。');NET.code='';return}
+  const v=snap.val();if(v.g){lobbyErr('這個房間已經有兩位玩家了。');NET.code='';return}
+  await r.set(rref('g'),{n:name,pc});r.onDisconnect(rref('g')).remove();
+  NET.on=true;MODE='guest';NET.peer={n:S10(v.h&&v.h.n)||'1P',pc:PC[v.h&&v.h.pc]?v.h.pc:'jp'};NET.inA=NET.inS=0;$('lbErr').textContent='';
+  NET.unsubs.push(r.onValue(rref('h'),s=>{if(!s.exists()&&NET.on){toast('房主已經離開房間了。',5000);netLeave();MODE='solo';go('title')}}));
+  NET.unsubs.push(r.onValue(rref('ui'),s=>guestUI(s.val())));
+  NET.unsubs.push(r.onValue(rref('s'),s=>guestSnap(s.val())));
+  lobbyRender();
+ }catch(e){console.warn(e);lobbyErr('無法加入房間，請確認網路連線後再試一次。')}}
+function netOff(){NET.unsubs.forEach(u=>{try{u()}catch(e){}});NET.unsubs=[]}
+async function netLeave(){const r=FB&&FB.rt;if(NET.on&&r&&NET.code){try{if(NET.role==='host')await r.remove(rref());else{await r.remove(rref('g'));await r.remove(rref('i'))}}catch(e){}}
+ netOff();NET.on=false;NET.started=false;NET.role=null;NET.code='';NET.peer=null;run=null}
+function netUI(o){if(MODE!=='host'||!NET.on)return;o.rid=run.rid;o.pl=run.players.map(p=>[p.name,p.pc]);try{FB.rt.set(rref('ui'),o)}catch(e){}}
+function netAgain(){NET.started=false;run=null;netUI2({sc:'lobby'});lobbyRender();go('lobby')}
+function netUI2(o){if(!NET.on)return;try{FB.rt.set(rref('ui'),o)}catch(e){}}
+function peerLeft(){if(st&&pls.length>1){pls=pls.slice(0,1);pl=pls[0]}if(run&&run.players.length>1)run.players=run.players.slice(0,1);IN[1].K.left=IN[1].K.right=IN[1].K.up=IN[1].K.down=0}
+$('bLobbyGo').onclick=()=>{if(MODE!=='host'||!NET.peer)return;ac();sid=String(R(0,1)).slice(2,8);run=newRun([{name:NET.me.n,pc:NET.me.pc},{name:NET.peer.n,pc:NET.peer.pc}]);NET.started=true;NET.lastA=NET.lastS=0;openIntro()};
+$('bLobbyLeave').onclick=()=>{netLeave();MODE='solo';go('duo')};
+$('bCopy').onclick=async()=>{const url=location.origin+location.pathname+'#join'+NET.code;try{await navigator.clipboard.writeText(url);toast('邀請連結已複製！貼給朋友就能直接加入。',3500)}catch(e){toast('房號是 <b>'+esc(NET.code)+'</b>，請告訴你的朋友。',5000)}};
+function netSendIn(){if(MODE!=='guest'||!NET.on)return;const now=performance.now();
+ const send=()=>{NET.inTimer=null;NET.inT=performance.now();const K=IN[0].K;try{FB.rt.set(rref('i'),{k:(K.left?1:0)|(K.right?2:0)|(K.up?4:0)|(K.down?8:0),a:NET.inA,s:NET.inS})}catch(e){}};
+ if(now-NET.inT>40)send();else if(!NET.inTimer)NET.inTimer=setTimeout(send,40-(now-NET.inT))}
+const r2=v=>Math.round(v*100)/100;
+function netSendSnap(){if(NET.busy||!st)return;
+ const o={i:st.i,ph:st.phase,w:r2(st.warnT),sh:r2(st.shake),cb:st.combo,pts:run.total+st.stats.points,lv:run.lives,pz:paused?1:0,b:st.boss?st.boss.id:-1,
+  bn:st.banner?[st.banner.txt,r2(st.banner.t)]:0,
+  P:pls.map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.z),SN.indexOf(p.state),r2(p.t),p.face,p.flash>0?1:0,r2(p.inv),Math.round(p.hp),p.max,Math.round(p.gauge),Math.ceil(p.atkUp),Math.ceil(p.spdUp)]),
+  E:st.en.map(e=>[e.id,KINDS.indexOf(e.kind),Math.round(e.x),Math.round(e.y),Math.round(e.z),SN.indexOf(e.state),r2(e.t),e.face,e.flash>0?1:0,Math.round(e.hp),e.max,e.dead?1:0,e.moving?1:0,r2(e.alpha==null?1:e.alpha)]),
+  R:st.pr.map(p=>[Math.round(p.x),Math.round(p.y),p.img,r2(p.r),p.vx>0?1:-1]),
+  I:st.it.map(i=>[i.k,Math.round(i.x),Math.round(i.y),r2(i.t),r2(i.life)]),
+  F:NET.fxq.splice(0),S:NET.sfxq.splice(0,12)};
+ NET.busy=true;FB.rt.set(rref('s'),o).catch(()=>{}).finally(()=>{NET.busy=false})}
+// 房客端：依房主送來的畫面資料繪製
+let EMAP=new Map(),guestRid='';
+function guestUI(u){if(!u||MODE!=='guest'||typeof u!=='object')return;
+ if(u.sc==='lobby'){run=null;guestRid='';NET.started=false;go('lobby');lobbyRender();return}
+ if(Array.isArray(u.pl)&&u.rid&&u.rid!==guestRid){guestRid=String(u.rid);sid='';run=newRun(u.pl.slice(0,2).map(a=>({name:S10(a&&a[0])||'?',pc:PC[a&&a[1]]?a[1]:'jp'})));NET.started=true}
+ if(!run)return;
+ const sem=clamp(Number(u.sem)|0,0,7);
+ if(u.sc==='intro'){run.sem=sem;openIntro()}
+ else if(u.sc==='play'){guestStart(sem)}
+ else if(u.sc==='report'&&u.rep){showReport(u.rep)}
+ else if(u.sc==='end'&&u.end){const e=u.end;showEnd(!!e.grad,String(e.title||'').slice(0,20),String(e.text||'').slice(0,200));lastKind='duo';lastEntry=null}}
+async function guestStart(sem){
+ run.sem=sem;const s=SEMS[sem];
+ const need=stageNeeds(sem);if(!need.every(k=>IMG[k])){loadRest();await loadSet(need)}
+ st={i:sem,s,bg:s.bg,worldW:W,floor:FLOOR[s.bg]||FLOOR_D,en:[],pr:[],it:[],fx:[],shake:0,combo:0,phase:0,warnT:0,banner:null,boss:null,stats:{points:0},clearT:0,time:0};
+ cam=0;EMAP=new Map();clearKeys();pls=run.players.map((p,k)=>mkPlayer(p,k));pl=pls[1]||pls[0];go('play')}
+function setSt(o,s,t){if(!s)return;if(o.state!==s){o.state=s;o.t=t}else if(Math.abs(o.t-t)>.25)o.t=t}
+function mkView(a){const kind=KINDS[a[1]]||'delinquent',d=EN[kind];let f,name=d.name,nat=d.nat||1;
+ if(kind==='prof'){const p=PROF[st.s.p];f=FR('prof'+(st.s.p+1));name=p.dept+' '+p.name}else f=FR(d.f);
+ return{id:a[0],kind,d,f,nat,name,sc:d.h/f.idle.height,x:+a[2]||0,y:+a[3]||0,z:0,state:'idle',t:0,face:1,flash:0,alpha:1,hp:1,max:1,dead:0,moving:0}}
+let pzShown=false;
+function guestSnap(v){if(!v||MODE!=='guest'||!st||scene!=='play'||+v.i!==st.i)return;const N=x=>Number.isFinite(+x)?+x:0;
+ st.phase=N(v.ph);st.warnT=N(v.w);st.shake=Math.max(st.shake,N(v.sh));st.combo=N(v.cb);run.total=N(v.pts);st.stats.points=0;run.lives=N(v.lv);
+ st.banner=Array.isArray(v.bn)?{txt:String(v.bn[0]).slice(0,30),t:N(v.bn[1])}:null;
+ if(v.pz&&!pzShown){pzShown=true;toast('房主暫停了遊戲…',2500)}else if(!v.pz)pzShown=false;
+ (v.P||[]).forEach((a,k)=>{const p=pls[k];if(!p||!Array.isArray(a))return;p.tx=N(a[0]);p.ty=N(a[1]);p.z=N(a[2]);setSt(p,SN[a[3]],N(a[4]));p.face=a[5]<0?-1:1;if(a[6])p.flash=.1;p.inv=N(a[7]);p.hp=N(a[8]);p.max=N(a[9])||1;p.gauge=N(a[10]);p.atkUp=N(a[11]);p.spdUp=N(a[12])});
+ if(Array.isArray(v.P)&&v.P.length<pls.length)pls=pls.slice(0,v.P.length);
+ const seen=new Set();
+ for(const a of (v.E||[])){if(!Array.isArray(a))continue;let e=EMAP.get(a[0]);if(!e){e=mkView(a);EMAP.set(a[0],e)}
+  e.tx=N(a[2]);e.ty=N(a[3]);e.z=N(a[4]);setSt(e,SN[a[5]],N(a[6]));e.face=a[7]<0?-1:1;if(a[8])e.flash=.1;e.hp=N(a[9]);e.max=N(a[10])||1;e.dead=a[11]?1:0;e.moving=a[12]?1:0;e.alpha=N(a[13]);seen.add(a[0])}
+ for(const id of [...EMAP.keys()])if(!seen.has(id))EMAP.delete(id);
+ st.en=[...EMAP.values()];st.boss=EMAP.get(v.b)||null;
+ st.pr=(v.R||[]).filter(Array.isArray).map(a=>({x:N(a[0]),y:N(a[1]),img:String(a[2]).slice(0,40),r:N(a[3]),vx:N(a[4])}));
+ st.it=(v.I||[]).filter(Array.isArray).map(a=>({k:String(a[0]).slice(0,40),x:N(a[1]),y:N(a[2]),t:N(a[3]),life:N(a[4])}));
+ for(const f of (v.F||[])){if(!Array.isArray(f))continue;const ty=String(f[0]);if(!['spark','num','txt','dust','ring'].includes(ty))continue;st.fx.push({type:ty,x:N(f[1]),y:N(f[2]),v:typeof f[3]==='number'?f[3]:String(f[3]).slice(0,30),col:f[4]?String(f[4]).slice(0,9):undefined,t:0,life:FXL(ty)})}
+ if(st.fx.length>120)st.fx.splice(0,st.fx.length-120);
+ for(const k of (v.S||[]))if(SFXRAW[k])SFXRAW[k]()}
+function guestUpdate(dt){
+ const k=Math.min(1,dt*14);
+ for(const o of [...st.en,...pls]){if(o.tx!=null){o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k}o.t+=dt;o.flash=Math.max(0,o.flash-dt)}
+ st.shake=Math.max(0,st.shake-dt);if(st.banner&&(st.banner.t-=dt)<=0)st.banner=null;
+ for(const it of st.it)it.t+=dt;
+ for(const f of st.fx){f.t+=dt;if(f.type==='num'||f.type==='txt')f.y-=40*dt}
+ st.fx=st.fx.filter(f=>f.t<f.life)}
+// 主機端把音效同步給房客
+const SFXRAW={...SFX};for(const k of Object.keys(SFX))SFX[k]=()=>{SFXRAW[k]();if(MODE==='host'&&scene==='play'&&NET.sfxq.length<20)NET.sfxq.push(k)};
+addEventListener('pagehide',()=>{if(NET.on)netLeave()});
 
 /* ---------- 主迴圈 ---------- */
 let last=performance.now(),spReady=false;
 function loop(n){
  const dt=Math.min(1/30,(n-last)/1000);last=n;
- if(scene==='play'&&st&&pl){const rd=pl.gauge>=50;if(rd!==spReady){spReady=rd;$('tSp').classList.toggle('ready',rd)}}
- if(scene==='play'&&st){if(!paused)update(dt);if(st)render();else renderTitle(dt)}
+ const me=pls[meIdx()]||pls[0];
+ if(scene==='play'&&st&&me){const rd=me.gauge>=50;if(rd!==spReady){spReady=rd;$('tSp').classList.toggle('ready',rd)}}
+ if(scene==='play'&&st){if(MODE==='guest')guestUpdate(dt);else if(!paused)update(dt);if(st)render();else renderTitle(dt)}
  else if(IMG.bg_gate)renderTitle(dt);
  requestAnimationFrame(loop)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='play')setPause(true)});
-Promise.all([load(),Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0,new Promise(r=>setTimeout(r,2500))])]).then(()=>{go('title');requestAnimationFrame(loop);loadRest()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='play'&&MODE!=='guest')setPause(true)});
+Promise.all([load(),Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0,new Promise(r=>setTimeout(r,2500))])]).then(()=>{go('title');requestAnimationFrame(loop);loadRest();
+ const m=/^#join(\d{4})$/.exec(location.hash);if(m){$('inRoom').value=m[1];openSign('guest')}});
 }
+
 </script>
 </body>
 </html>
