@@ -497,7 +497,7 @@ function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<butt
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-const BUILD='20261212c';
+const BUILD='20261212d';
 async function checkBuild(){try{if(window.claude||NET.on||st)return;
  const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
  if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
@@ -552,14 +552,14 @@ function startStage(){
  const waves=[],mix=n=>{const a=[];for(let k=0;k<n;k++)a.push(pk());return a};
  waves.push(mix(duo?3:2));st0mix=mix;
  st={i,s,bg:s.bg,worldW:W,floor:FLOOR[s.bg]||FLOOR_D,waves,wi:-1,queue:[],spawnT:0,waveDelay:1.2,en:[],pr:[],it:[],fx:[],time:0,combo:0,comboT:0,
-  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(6,3+Math.floor(i/2)+(duo?1:0)),phase:0,mko:0,need:6+i+(duo?3:0),warnT:0,eggT:R(9,22),eggDone:0,clearT:0,thugT:R(10,16),banner:null,shake:0,slow:0,bossLine:0};
+  stats:{points:0,ko:0,maxCombo:0,dmg:0,items:0,hits:0},boss:null,reinT:1.5,cap:Math.min(6,2+Math.floor(i/2)+(duo?1:0)),phase:0,mko:0,need:4+i+(duo?3:0),warnT:0,eggT:R(9,22),eggDone:0,clearT:0,thugT:R(10,16),banner:null,shake:0,slow:0,bossLine:0};
  clearKeys();pls=run.players.map((p,k)=>mkPlayer(p,k));pl=pls[0];
  const mid=(st.floor[0]+st.floor[1])/2;pls.forEach((p,k)=>p.y=mid+(pls.length>1?(k?18:-18):0));cam=0;
  if(MODE==='host'){NET.sendT=0;NET.fxq=[];NET.sfxq=[];netUI({sc:'play',sem:i})}
  go('play')}
 function floorY(){return R(st.floor[0]+6,st.floor[1]-6)}
 function spawn(kind,side){
- const d=EN[kind],sc=(1.4+.16*st.i)*(run.duo?(d.boss?1.6:1.15):1),dm=(1.9+.12*st.i);
+ const d=EN[kind],sc=(.85+.22*st.i)*(run.duo?(d.boss?1.6:1.15):1),dm=(.9+.2*st.i);
  let f,nat=d.nat||1,name=d.name,proj=d.ranged;
  if(kind==='prof'){const p=PROF[st.s.p];f=FR('prof'+(st.s.p+1));name=p.dept+' '+p.name;proj=p.proj}
  else f=FR(d.f);
@@ -637,7 +637,7 @@ function update(dt){
  if(!st.eggDone&&st.wi>=0&&!st.clearT&&st.phase!==1&&(st.eggT-=dt)<=0){st.eggDone=1;if(Math.random()<.3||EGG_FORCE){const k=Math.random()<.5?'jipai':'slipper';spawn(k);st.banner={txt:'彩蛋出現！'+EN[k].name,t:1.8};SFX.item();st.shake=.2}}
  if(!st.clearT&&st.wi>=0&&st.phase!==1&&(st.thugT-=dt)<=0){st.thugT=R(11,18);if(Math.random()<.55&&st.en.filter(e=>!e.dead&&!e.d.boss).length<st.cap+1){spawn(['thug','dog','delinquent'][RI(0,2)])}}
  let tokens=st.en.filter(e=>!e.dead&&['windup','attack','throw','charge','chargeW'].includes(e.state)).length;
- const maxTok=(st.i>=3?3:2)+(run.duo?1:0);
+ const maxTok=(st.i>=5?3:st.i>=2?2:1)+(run.duo?1:0);
  for(const e of st.en){updEnemy(e,dt,tokens,maxTok);if(e.state==='windup'&&e.t===0)tokens++}
  st.en=st.en.filter(e=>!(e.dead&&e.state==='down'&&e.t>1.8)&&!(e.flee&&e.t>1.2));
  for(const p of st.pr){p.x+=p.vx*dt;p.life-=dt;p.r+=dt*12;
@@ -728,13 +728,13 @@ function updEnemy(e,dt,tokens,maxTok){
   if(Math.abs(mx)>6)e.x+=Math.sign(mx)*Math.min(Math.abs(mx),sp*dt*1.2);
   if(Math.abs(my)>4)e.y+=Math.sign(my)*Math.min(Math.abs(my),sp*.6*dt);
   e.moving=Math.abs(mx)>6||Math.abs(my)>4?1:0;
-  if((d.boss||d.charger)&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(2.5,4);break}
+  if((d.boss||d.charger)&&e.spcd<=0&&ad>140&&Math.abs(dy)<60){e.state='chargeW';e.t=0;e.spcd=R(2.5,4)+(7-st.i)*.3;break}
   if(e.proj&&e.cd<=0&&ad>150&&ad<560&&Math.abs(dy)<30&&(tokens<maxTok+1||d.boss)){e.state='throw';e.t=0;break}
   if(engaged&&e.cd<=0&&ad<d.reach+8&&Math.abs(dy)<22){e.state='windup';e.t=0}
   break}
- case 'windup':e.moving=0;if(e.t>(e.kind==='dog'?.24:e.kind==='thug'?.27:.31)){e.state='attack';e.t=0;e.hitDone=0}break;
+ case 'windup':e.moving=0;if(e.t>(e.kind==='dog'?.24:e.kind==='thug'?.27:.31)*(1.5-.07*st.i)){e.state='attack';e.t=0;e.hitDone=0}break;
  case 'attack':if(!e.hitDone&&e.t>.05){e.hitDone=1;SFX.swing();const kd=d.boss&&Math.random()<.6;for(const q of pls){const qx=q.x-e.x;if(Math.abs(qx)<d.reach+10&&Math.abs(q.y-e.y)<26&&Math.sign(qx)===e.face)hurtPlayer(q,e.dmg,e.face,kd)}}
-  if(e.t>.32){e.state='chase';e.t=0;e.cd=d.boss?R(.4,.8):R(.55,1.3)}break;
+  if(e.t>.32){e.state='chase';e.t=0;e.cd=(d.boss?R(.4,.8):R(.55,1.3))*(1.6-.09*st.i)}break;
  case 'throw':face();if(e.t>.45&&!e.hitDone){e.hitDone=1;const n=e.kind==='principal'?3:e.proj==='crayon'?2:1;for(let k=0;k<n;k++)st.pr.push({own:'e',x:e.x+e.face*40,y:e.y+(k-(n-1)/2)*34,vx:e.face*(e.kind==='principal'?300:340),dmg:Math.round(e.dmg*.8),life:3,r:k*1.3,img:e.proj==='crayon'?(k?'pen:'+CRAYON[RI(0,CRAYON.length-1)]:'camera'):e.proj});SFX.swing()}
   if(e.t>.75){e.state='chase';e.t=0;e.hitDone=0;e.cd=R(1.2,2.2)}break;
  case 'chargeW':face();if(e.t>.65){e.state='charge';e.t=0;e.hitDone=0;e.hitSet=new Set();e.cvx=e.face*430;st.shake=.1}break;
