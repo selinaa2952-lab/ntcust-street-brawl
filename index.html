@@ -499,7 +499,7 @@ $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dat
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 const ONLINE_OK=()=>!!(FBC.apiKey&&FBC.databaseURL&&!window.claude);
 function openSign(mode){
- if((mode==='host'||mode==='guest')&&!ONLINE_OK()){toast('線上雙人需要在 GitHub 網址開啟遊戲才能使用。',5000);return}
+ if((mode==='host'||mode==='guest')&&!ONLINE_OK()){toast('線上合作要用 GitHub 網址開遊戲才能玩：<br><b>selinaa2952-lab.github.io/ntcust-street-brawl</b>',7000);return}
  MODE=mode;sid=String(R(0,1)).slice(2,8);
  const f=$('signForm');f.className='panel sign-'+mode;
  $('signH').textContent={solo:'新生報到處',local:'雙人新生報到',host:'建立線上房間',guest:'加入線上房間'}[mode];
@@ -1000,10 +1000,10 @@ async function netHost(name,pc){
  NET.role='host';NET.me={n:name,pc};NET.peer=null;NET.code='';$('lbErr').textContent='建立房間中…';lobbyRender();go('lobby');
  try{const r=await rtdb();
   for(let k=0;k<10&&!NET.code;k++){const code=String(RI(1000,9999)),ref=r.ref(FB.rdb,'rooms/'+code);
-   const res=await r.runTransaction(ref,cur=>cur?undefined:{h:{n:name,pc},ts:Date.now()});if(res.committed)NET.code=code}
+   const res=await r.runTransaction(ref,cur=>cur&&Date.now()-(+cur.ts||0)<216e5?undefined:{h:{n:name,pc},ts:Date.now()});if(res.committed)NET.code=code}
   if(!NET.code)throw new Error('code');
   NET.on=true;MODE='host';$('lbErr').textContent='';
-  r.onDisconnect(rref()).remove();
+  netKeepAlive(r,()=>r.update(rref(),{off:null,ts:Date.now()}),()=>r.onDisconnect(rref()).update({off:true}));
   NET.unsubs.push(r.onValue(rref('g'),s=>{const had=!!NET.peer,v=s.val();NET.peer=v&&typeof v==='object'?{n:S10(v.n)||'2P',pc:PC[v.pc]?v.pc:'jp'}:null;lobbyRender();
    if(had&&!NET.peer&&NET.started){toast('隊友離線了，你可以繼續一個人打下去。',5000);peerLeft()}}));
   NET.unsubs.push(r.onValue(rref('i'),s=>{const v=s.val();if(!v)return;const K=IN[1].K,k=+v.k||0;K.left=k&1?1:0;K.right=k&2?1:0;K.up=k&4?1:0;K.down=k&8?1:0;
@@ -1013,17 +1013,20 @@ async function netHost(name,pc){
 async function netJoin(code,name,pc){
  NET.role='guest';NET.me={n:name,pc};NET.peer=null;NET.code=code;$('lbErr').textContent='連線中…';lobbyRender();go('lobby');
  try{const r=await rtdb(),snap=await r.get(rref());
-  if(!snap.exists()){lobbyErr('找不到這個房號，請確認後再試一次。');NET.code='';return}
+  if(!snap.exists()||!(snap.val()||{}).h){lobbyErr('找不到這個房號，請確認後再試一次。');NET.code='';return}
   const v=snap.val();if(v.g){lobbyErr('這個房間已經有兩位玩家了。');NET.code='';return}
-  await r.set(rref('g'),{n:name,pc});r.onDisconnect(rref('g')).remove();
+  await r.set(rref('g'),{n:name,pc});netKeepAlive(r,()=>NET.started?0:r.set(rref('g'),{n:name,pc}),()=>r.onDisconnect(rref('g')).remove());
   NET.on=true;MODE='guest';NET.peer={n:S10(v.h&&v.h.n)||'1P',pc:PC[v.h&&v.h.pc]?v.h.pc:'jp'};NET.inA=NET.inS=0;$('lbErr').textContent='';
   NET.unsubs.push(r.onValue(rref('h'),s=>{if(!s.exists()&&NET.on){toast('房主已經離開房間了。',5000);netLeave();MODE='solo';go('title')}}));
   NET.unsubs.push(r.onValue(rref('ui'),s=>guestUI(s.val())));
   NET.unsubs.push(r.onValue(rref('s'),s=>guestSnap(s.val())));
   lobbyRender();
  }catch(e){console.warn(e);lobbyErr('無法加入房間，請確認網路連線後再試一次。')}}
+function netKeepAlive(r,onBack,arm){let first=true;
+ NET.unsubs.push(r.onValue(r.ref(FB.rdb,'.info/connected'),s=>{if(!NET.on&&!first)return;if(s.val()!==true)return;
+  try{if(!first)onBack();arm()}catch(e){}first=false}))}
 function netOff(){NET.unsubs.forEach(u=>{try{u()}catch(e){}});NET.unsubs=[]}
-async function netLeave(){const r=FB&&FB.rt;if(NET.on&&r&&NET.code){try{if(NET.role==='host')await r.remove(rref());else{await r.remove(rref('g'));await r.remove(rref('i'))}}catch(e){}}
+async function netLeave(){const r=FB&&FB.rt;if(NET.on&&r&&NET.code){try{if(NET.role==='host'){await r.onDisconnect(rref()).cancel();await r.remove(rref())}else{await r.remove(rref('g'));await r.remove(rref('i'))}}catch(e){}}
  netOff();NET.on=false;NET.started=false;NET.role=null;NET.code='';NET.peer=null;run=null}
 function netUI(o){if(MODE!=='host'||!NET.on)return;o.rid=run.rid;o.pl=run.players.map(p=>[p.name,p.pc]);try{FB.rt.set(rref('ui'),o)}catch(e){}}
 function netAgain(){NET.started=false;run=null;netUI2({sc:'lobby'});lobbyRender();go('lobby')}
