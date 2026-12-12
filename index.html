@@ -301,7 +301,7 @@ body.lock{overflow:hidden}
 
 
   <div class="bar">
-   <div class="keys" id="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>F</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
+   <div class="keys" id="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>左 Alt</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
    <div class="tools"><button class="tog" id="bFs" aria-pressed="false">⛶ 全螢幕</button><button class="tog" id="bMute">音效：開</button></div>
   </div>
  </div>
@@ -440,11 +440,12 @@ $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='音效：'+(muted?'
 const mkIn=()=>({K:{left:0,right:0,up:0,down:0},P:new Set()});
 const IN=[mkIn(),mkIn()];
 const KM1={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp'};
+const KM0={...KM1,AltLeft:'sp'};delete KM0.KeyF;
 const KL0={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyF:'atk',KeyG:'sp'};
 const KL1={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'atk',NumpadEnter:'atk',Slash:'atk',ShiftRight:'sp',Period:'sp',Numpad0:'sp'};
 let MODE='solo';
 const meIdx=()=>MODE==='guest'?1:0;
-function keyMap(code){if(MODE==='local'){if(code in KL0)return[0,KL0[code]];if(code in KL1)return[1,KL1[code]];return null}return code in KM1?[0,KM1[code]]:null}
+function keyMap(code){if(MODE==='local'){if(code in KL0)return[0,KL0[code]];if(code in KL1)return[1,KL1[code]];return null}const M=MODE==='solo'?KM0:KM1;return code in M?[0,M[code]]:null}
 function setKey(i,k,v){const I=IN[i];if(k in I.K)I.K[k]=v;else if(v){if(MODE==='guest'){if(k==='atk')NET.inA++;else NET.inS++}else I.P.add(k)}if(MODE==='guest')netSendIn()}
 function clearKeys(){IN.forEach(I=>{for(const k in I.K)I.K[k]=0;I.P.clear()});if(MODE==='guest')netSendIn()}
 addEventListener('keydown',e=>{
@@ -455,7 +456,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyP'||e.code==='Escape'){if(scene==='play'){if(MODE==='guest')toast('線上模式只有房主可以暫停。',2500);else setPause(!paused)}}
  if(e.code==='Enter'&&!e.repeat){const m2={title:'bStart',intro:'bGo',report:'bNext',end:'bToBoard'}[scene];if(m2&&$(m2)&&!$(m2).disabled){e.preventDefault();$(m2).click()}}
 });
-addEventListener('keyup',e=>{const m=keyMap(e.code);if(m&&(m[1] in IN[m[0]].K))setKey(m[0],m[1],0)});
+addEventListener('keyup',e=>{const m=keyMap(e.code);if(m&&scene==='play')e.preventDefault();if(m&&(m[1] in IN[m[0]].K))setKey(m[0],m[1],0)});
 addEventListener('blur',()=>{clearKeys();if(scene==='play'&&MODE!=='guest')setPause(true)});
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
 document.querySelectorAll('#tc [data-k]').forEach(b=>{const k=b.dataset.k;
@@ -476,9 +477,10 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('#tc'))e.prevent
 const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
 function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused&&MODE!=='guest')setPause(true)}
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
-const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>F</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
+const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>左 Alt</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
+const KEYS_ONLINE=KEYS_SOLO.replace('<kbd>左 Alt</kbd>','<kbd>F</kbd>');
 const KEYS_LOCAL='<span>1P：<kbd>WASD</kbd> 移動 <kbd>F</kbd> 攻擊 <kbd>G</kbd> 必殺</span><span>2P：<kbd>←↑↓→</kbd> 移動 <kbd>Enter</kbd> 攻擊 <kbd>右Shift</kbd> 必殺</span><span><kbd>P</kbd> 暫停</span>';
-function keysBar(){$('keys').innerHTML=MODE==='local'?KEYS_LOCAL:KEYS_SOLO}
+function keysBar(){$('keys').innerHTML=MODE==='local'?KEYS_LOCAL:MODE==='solo'?KEYS_SOLO:KEYS_ONLINE}
 
 const EGG_FORCE=false;
 /* ---------- 畫面切換 ---------- */
@@ -497,7 +499,7 @@ function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<butt
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-const BUILD='20261212d';
+const BUILD='20261212e';
 async function checkBuild(){try{if(window.claude||NET.on||st)return;
  const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
  if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
