@@ -301,7 +301,7 @@ body.lock{overflow:hidden}
 
 
   <div class="bar">
-   <div class="keys" id="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>左 Ctrl</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
+   <div class="keys" id="keys"><span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>Z</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span></div>
    <div class="tools"><button class="tog" id="bFs" aria-pressed="false">⛶ 全螢幕</button><button class="tog" id="bMute">音效：開</button></div>
   </div>
  </div>
@@ -440,7 +440,7 @@ $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='音效：'+(muted?'
 const mkIn=()=>({K:{left:0,right:0,up:0,down:0},P:new Set()});
 const IN=[mkIn(),mkIn()];
 const KM1={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp'};
-const KM0={...KM1,ControlLeft:'sp'};delete KM0.KeyF;
+const KM0={...KM1,KeyZ:'sp'};delete KM0.KeyF;
 const KL0={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyF:'atk',KeyG:'sp'};
 const KL1={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'atk',NumpadEnter:'atk',Slash:'atk',ShiftRight:'sp',Period:'sp',Numpad0:'sp'};
 let MODE='solo';
@@ -477,8 +477,8 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('#tc'))e.prevent
 const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
 function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused&&MODE!=='guest')setPause(true)}
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
-const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>左 Ctrl</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
-const KEYS_ONLINE=KEYS_SOLO.replace('<kbd>左 Ctrl</kbd>','<kbd>F</kbd>');
+const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>Z</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
+const KEYS_ONLINE=KEYS_SOLO.replace('<kbd>Z</kbd>','<kbd>F</kbd>');
 const KEYS_LOCAL='<span>1P：<kbd>WASD</kbd> 移動 <kbd>F</kbd> 攻擊 <kbd>G</kbd> 必殺</span><span>2P：<kbd>←↑↓→</kbd> 移動 <kbd>Enter</kbd> 攻擊 <kbd>右Shift</kbd> 必殺</span><span><kbd>P</kbd> 暫停</span>';
 function keysBar(){$('keys').innerHTML=MODE==='local'?KEYS_LOCAL:MODE==='solo'?KEYS_SOLO:KEYS_ONLINE}
 
@@ -499,7 +499,7 @@ function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<butt
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-const BUILD='20261212f';
+const BUILD='20261212g';
 async function checkBuild(){try{if(window.claude||NET.on||st)return;
  const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
  if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
