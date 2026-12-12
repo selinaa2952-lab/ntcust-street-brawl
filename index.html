@@ -163,6 +163,8 @@ body.lock{overflow:hidden}
 .tbtn{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;font:900 17px/1.1 "Noto Sans TC",sans-serif;color:#fff;border:3px solid #ffffffaa;text-shadow:0 1px 2px #000;-webkit-tap-highlight-color:transparent}
 .tb-atk{right:3.5%;bottom:8%;width:88px;height:88px;background:#ff6a10b8}
 .tb-sp{right:calc(3.5% + 100px);bottom:4%;width:66px;height:66px;background:#8a1a40b8;font-size:14px}
+.tb-sk{right:calc(3.5% + 100px);bottom:calc(4% + 76px);width:62px;height:62px;background:#1a5a8ab8;font-size:14px}
+.tb-sk.ready{background:#1f8fe0e0;box-shadow:0 0 0 3px #9ff3ff}
 .tb-sp.ready{background:#d0144ee0;box-shadow:0 0 0 4px #ffe14a,0 0 18px #ffe14a}
 .tbtn.on{transform:scale(.9);filter:brightness(1.35)}
 .tmini{position:absolute;right:1.5%;top:22%;display:flex;gap:6px;pointer-events:auto}
@@ -197,6 +199,7 @@ body.lock{overflow:hidden}
    <div class="tc" id="tc">
     <div class="joy" id="joy" aria-label="移動搖桿"><div class="jbase" id="jbase"><div class="jknob" id="jknob"></div></div></div>
     <button class="tbtn tb-sp" data-k="sp" id="tSp">必殺</button>
+    <button class="tbtn tb-sk" data-k="sk" id="tSk" hidden>技能</button>
     <button class="tbtn tb-atk" data-k="atk">攻擊</button>
     <div class="tmini"><button id="tPause" aria-label="暫停">Ⅱ</button><button id="tMute" aria-label="音效開關">♪</button><button id="tFs" aria-label="全螢幕">⛶</button></div>
    </div>
@@ -340,11 +343,12 @@ function FR(key){if(key==='thug'){const i=IMG.c_thug_idle;return{idle:i,attack:i
 
 /* ---------- 資料 ---------- */
 const PC={
- jp:{name:'日文系學妹',dept:'應用日語系',key:'japanese_student',hp:100,atk:12,reach:86,spd:1.02,sp:'櫻花旋風踢',desc:'均衡型 ‧ 必殺：向前突進的櫻花旋風踢'},
- nurse:{name:'護理系學姊',dept:'護理系',key:'nursing_student',hp:120,atk:9,reach:100,spd:1,sp:'急救包爆發',desc:'耐打型 ‧ 必殺：回血並震開周圍敵人'},
- it:{name:'資訊系戰士',dept:'資訊工程系',key:'it_student',hp:95,atk:10,reach:88,spd:1.12,sp:'全像代碼砲',desc:'速度型 ‧ 必殺：貫穿一整排的程式碼光束'},
- design:{name:'設計系學長',dept:'商業設計系',key:'design_student',hp:105,atk:14,reach:104,spd:.92,sp:'海報連發',desc:'力量型 ‧ 必殺：丟出三卷海報，貫穿整排敵人'}
+ jp:{name:'日文系學妹',dept:'應用日語系',key:'japanese_student',hp:100,atk:12,reach:86,spd:1.02,sp:'櫻花旋風踢',sk:'扇子迴旋斬',skd:'丟出旋轉的扇子，貫穿整排敵人',desc:'均衡型 ‧ 必殺：向前突進的櫻花旋風踢'},
+ nurse:{name:'護理系學姊',dept:'護理系',key:'nursing_student',hp:120,atk:9,reach:100,spd:1,sp:'急救包爆發',sk:'針筒三連刺',skd:'往前快速連刺三下，最後一下擊倒',desc:'耐打型 ‧ 必殺：回血並震開周圍敵人'},
+ it:{name:'資訊系戰士',dept:'資訊工程系',key:'it_student',hp:95,atk:10,reach:88,spd:1.12,sp:'全像代碼砲',sk:'藍屏震波',skd:'以自己為中心震開周圍所有敵人',desc:'速度型 ‧ 必殺：貫穿一整排的程式碼光束'},
+ design:{name:'設計系學長',dept:'商業設計系',key:'design_student',hp:105,atk:14,reach:104,spd:.92,sp:'海報連發',sk:'麥克筆衝刺',skd:'拿麥克筆往前衝，撞倒路上的敵人',desc:'力量型 ‧ 必殺：丟出三卷海報，貫穿整排敵人'}
 };
+const SK_SEM=5,SK_CD=3.5;
 const PROF=[
  {img:'c_prof1_special',dept:'資管系',name:'李銘峰老師',course:'資訊管理導論',proj:'i_it_circuit_board',line:'「AI 都寫好了，你的報告呢？」'},
  {img:'c_prof2_special',dept:'商設系',name:'趙樹人老師',course:'商業設計基礎',proj:'crayon',line:'「這個構圖，重做。」'},
@@ -439,17 +443,18 @@ $('bMute').onclick=()=>{muted=!muted;$('bMute').textContent='音效：'+(muted?'
 /* ---------- 輸入 ---------- */
 const mkIn=()=>({K:{left:0,right:0,up:0,down:0},P:new Set()});
 const IN=[mkIn(),mkIn()];
-const KM1={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp'};
+const KM1={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'atk',KeyF:'sp',KeyX:'sk'};
 const KM0={...KM1,KeyZ:'sp'};delete KM0.KeyF;
-const KL0={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyF:'atk',KeyG:'sp'};
-const KL1={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'atk',NumpadEnter:'atk',Slash:'atk',ShiftRight:'sp',Period:'sp',Numpad0:'sp'};
+const KL0={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyF:'atk',KeyG:'sp',KeyH:'sk'};
+const KL1={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'atk',NumpadEnter:'atk',Slash:'atk',ShiftRight:'sp',Period:'sp',Numpad0:'sp',AltRight:'sk'};
 let MODE='solo';
 const meIdx=()=>MODE==='guest'?1:0;
 function keyMap(code){if(MODE==='local'){if(code in KL0)return[0,KL0[code]];if(code in KL1)return[1,KL1[code]];return null}const M=KM0;return code in M?[0,M[code]]:null}
-function setKey(i,k,v){const I=IN[i];if(k in I.K)I.K[k]=v;else if(v){if(MODE==='guest'){if(k==='atk')NET.inA++;else NET.inS++;guestPredict(k)}else I.P.add(k)}if(MODE==='guest')netSendIn()}
+function setKey(i,k,v){const I=IN[i];if(k in I.K)I.K[k]=v;else if(v){if(MODE==='guest'){if(k==='atk')NET.inA++;else if(k==='sk')NET.inX=(NET.inX||0)+1;else NET.inS++;guestPredict(k)}else I.P.add(k)}if(MODE==='guest')netSendIn()}
 function guestPredict(k){const me=pls[1];if(scene!=='play'||!st||!me)return;const busy=me.hs==='hurt'||me.hs==='down'||me.hs==='dead';if(busy)return;
  if(k==='atk'&&(me.state==='idle'||me.state==='walk'||me.state==='attack'&&me.t>.08)){me.state='attack';me.t=0;me.pl=.24}
- else if(k==='sp'&&me.gauge>=50&&(me.state==='idle'||me.state==='walk')){me.state='special';me.t=0;me.pl={jp:.55,nurse:.5,it:.45}[me.pc]||.5}}
+ else if(k==='sp'&&me.gauge>=50&&(me.state==='idle'||me.state==='walk')){me.state='special';me.t=0;me.pl={jp:.55,nurse:.5,it:.45}[me.pc]||.5}
+ else if(k==='sk'&&st.i>=SK_SEM&&!(me.skcd>0)&&(me.state==='idle'||me.state==='walk')){me.state='skill';me.t=0;me.skcd=SK_CD;me.pl={jp:.3,nurse:.42,it:.4}[me.pc]||.42}}
 function clearKeys(){IN.forEach(I=>{for(const k in I.K)I.K[k]=0;I.P.clear()});if(MODE==='guest')netSendIn()}
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT')return;
@@ -482,8 +487,11 @@ function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&sc
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
 const KEYS_SOLO='<span><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> 移動</span><span><kbd>空白鍵</kbd> 攻擊（三連段擊倒）</span><span><kbd>Z</kbd> 必殺技（熱血值 50）</span><span><kbd>P</kbd> 暫停</span>';
 const KEYS_ONLINE=KEYS_SOLO;
+const SKOK=()=>run&&run.sem>=SK_SEM;
 const KEYS_LOCAL='<span>1P：<kbd>WASD</kbd> 移動 <kbd>F</kbd> 攻擊 <kbd>G</kbd> 必殺</span><span>2P：<kbd>←↑↓→</kbd> 移動 <kbd>Enter</kbd> 攻擊 <kbd>右Shift</kbd> 必殺</span><span><kbd>P</kbd> 暫停</span>';
-function keysBar(){$('keys').innerHTML=MODE==='local'?KEYS_LOCAL:MODE==='solo'?KEYS_SOLO:KEYS_ONLINE}
+function keysBar(){let h=MODE==='local'?KEYS_LOCAL:MODE==='solo'?KEYS_SOLO:KEYS_ONLINE;
+ if(SKOK())h=h.replace('<span><kbd>P</kbd>',MODE==='local'?'<span>技能：1P <kbd>H</kbd>／2P <kbd>右Alt</kbd></span><span><kbd>P</kbd>':'<span><kbd>X</kbd> 技能（冷卻 3.5 秒）</span><span><kbd>P</kbd>');
+ $('keys').innerHTML=h;$('tSk').hidden=!SKOK()}
 
 const EGG_FORCE=false;
 /* ---------- 畫面切換 ---------- */
@@ -502,7 +510,7 @@ function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<butt
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-const BUILD='20261212i';
+const BUILD='20261212j';
 async function checkBuild(){try{if(window.claude||NET.on||st)return;
  const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
  if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
@@ -542,6 +550,8 @@ function openIntro(){
  $('iSem').textContent=s.t;
  if(s.boss==='prof'){const p=PROF[s.p];$('iImg').src='assets/'+p.img+'.png';$('iTag').textContent='必修 ‧ '+p.dept;$('iName').textContent=p.course+'｜'+p.name;$('iDesc').textContent='地點：'+s.loc+'。'+p.line+' 打倒老師就過關！'}
  else{$('iImg').src=s.boss==='gboss'?'assets/c_campus_guard_special.png':'assets/c_principal_special.png';$('iTag').textContent=s.boss==='gboss'?'新生必修':'畢業門檻';$('iName').textContent=s.course+'｜'+s.teacher;$('iDesc').textContent='地點：'+s.loc+'。'+s.desc}
+ if(run.sem===SK_SEM){const k=MODE==='local'?'1P 按 H、2P 按右 Alt':document.body.classList.contains('touch')?'按「技能」鈕':'按 X';const ps=run.players.map(q=>PC[q.pc]);
+  $('iDesc').textContent+=' 【解鎖新技能】從這學期開始，'+k+' 可以使用專業技能：'+[...new Set(ps)].map(c=>c.dept+'「'+c.sk+'」'+c.skd).join('；')+'。不用熱血值，每 3.5 秒可以用一次。'}
  const g=MODE==='guest',b=$('bGo');b.disabled=g;b.textContent=g?'等待房主開始…':'開始上課 ▶';
  go('intro');if(MODE==='host')netUI({sc:'intro',sem:run.sem});if(!g)setTimeout(()=>b.focus(),50)}
 $('bGo').onclick=async()=>{if(MODE==='guest')return;ac();const need=stageNeeds(run.sem);if(!need.every(k=>IMG[k])){const b=$('bGo');b.disabled=true;b.textContent='素材載入中…';loadRest();await loadSet(need);b.disabled=false;b.textContent='開始上課 ▶'}startStage()};
@@ -669,18 +679,20 @@ function getItem(it){
 
 function updPlayer(dt){
  const p=pl,c=PC[p.pc],I=p.in;p.t+=dt;p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.atkUp=Math.max(0,p.atkUp-dt);p.spdUp=Math.max(0,p.spdUp-dt);
- const atk=I.P.has('atk'),sp=I.P.has('sp');I.P.clear();
+ const atk=I.P.has('atk'),sp=I.P.has('sp'),sk=I.P.has('sk');I.P.clear();p.skcd=Math.max(0,(p.skcd||0)-dt);
  if(st.clearT){p.state=p.state==='dead'?'dead':'idle';return}
  if(p.state==='idle'||p.state==='walk'){
   const K=I.K,mx=K.right-K.left,my=K.down-K.up,s=210*c.spd*(p.spdUp>0?1.4:1);
   p.x+=mx*s*dt;p.y+=my*s*.6*dt;if(mx)p.face=mx;p.state=mx||my?'walk':'idle';
   if(sp&&p.gauge>=50)special();else if(sp){fx('txt',p.x,p.y-150,'熱血值不足');}
+  else if(sk&&st.i>=SK_SEM&&!(p.skcd>0))skill();
   else if(atk)attack();
  }else if(p.state==='attack'){
   if(atk&&p.t>.08)p.queued=1;
   if(!p.hitDone&&p.t>=.06){p.hitDone=1;const heavy=p.combo>=3;hitArc(c.reach+(heavy?14:0),26,Math.round(c.atk*(heavy?1.7:1)),heavy);if(heavy)p.combo=0}
   if(p.t>.22){p.state='idle';if(p.queued){p.queued=0;attack()}}
  }else if(p.state==='special')updSpecial(dt);
+ else if(p.state==='skill')updSkill(dt);
  else if(p.state==='hurt'){if(p.t>.28)p.state='idle'}
  else if(p.state==='down'||p.state==='dead'){
   p.z+=p.vz*dt;p.vz-=900*dt;p.x+=p.vx*dt;p.vx*=.92;if(p.z<=0){p.z=0;p.vz=0;p.vx*=.6}
@@ -694,6 +706,15 @@ function special(){const p=pl;p.gauge-=50;p.state='special';p.t=0;p.hitDone=0;p.
  fx('ring',p.x,p.y-60,PC[p.pc].sp);
  if(p.pc==='nurse'){p.hp=Math.min(p.max,p.hp+20);fx('txt',p.x,p.y-170,'急救 +20')}
  if(p.pc==='it')st.pr.push({own:'p',by:p,x:p.x+p.face*50,y:p.y,vx:p.face*620,dmg:26,life:1.6,r:0,img:'code',hit:new Set()})}
+function skill(){const p=pl,c=PC[p.pc];p.state='skill';p.t=0;p.hitDone=0;p.skcd=SK_CD;SFX.swing();fx('txt',p.x,p.y-160,c.sk,'#9ff3ff');
+ if(p.pc==='jp')st.pr.push({own:'p',by:p,x:p.x+p.face*46,y:p.y,vx:p.face*540,dmg:22,life:1.3,r:0,img:'fan',hit:new Set()});
+ if(p.pc==='it')p.inv=Math.max(p.inv,.35);
+ if(p.pc==='design')p.inv=Math.max(p.inv,.4)}
+function updSkill(dt){const p=pl,c=PC[p.pc];
+ if(p.pc==='jp'){if(p.t>.3)p.state='idle'}
+ else if(p.pc==='nurse'){while(p.hitDone<3&&p.t>=.04+p.hitDone*.12){const last=p.hitDone===2;hitArc(c.reach+34,28,last?16:11,last);p.hitDone++;last?SFX.heavy():SFX.swing()}if(p.t>.42)p.state='idle'}
+ else if(p.pc==='it'){if(!p.hitDone&&p.t>.12){p.hitDone=1;st.shake=.25;fx('ring',p.x,p.y-60,'');for(const e of st.en){if(!e.dead&&Math.hypot(e.x-p.x,(e.y-p.y)*2)<160)hurtEnemy(e,20,Math.sign(e.x-p.x)||1,1)}}if(p.t>.4)p.state='idle'}
+ else{if(p.t<.32){p.x+=p.face*620*dt;for(const e of st.en){if(!e.dead&&Math.abs(e.x-p.x)<58&&Math.abs(e.y-p.y)<34)hurtEnemy(e,24,p.face,1)}}if(p.t>.42)p.state='idle'}}
 function updSpecial(dt){const p=pl;
  if(p.pc==='jp'){if(p.t<.4){p.x+=p.face*560*dt;for(const e of st.en){if(!e.dead&&Math.abs(e.x-p.x)<60&&Math.abs(e.y-p.y)<34)hurtEnemy(e,30,p.face,1)}}if(p.t>.55)p.state='idle'}
  else if(p.pc==='nurse'){if(!p.hitDone&&p.t>.12){p.hitDone=1;for(const e of st.en){if(Math.hypot(e.x-p.x,(e.y-p.y)*2)<150)hurtEnemy(e,18,Math.sign(e.x-p.x)||1,1)}
@@ -758,6 +779,7 @@ function frameOf(e,isP){
  const f=e.f,s=e.state;
  if(s==='attack')return{img:f.attack,lean:f.attack===f.idle?.16:0};
  if(s==='special')return{img:f.special};
+ if(s==='skill')return e.pc==='jp'||e.pc==='it'?{img:f.special}:e.pc==='design'?{img:f.run,lean:.14}:{img:f.attack,lean:.06};
  if(s==='throw')return{img:e.t>.3?f.attack:f.special};
  if(s==='windup')return{img:f.idle,lean:-.08};
  if(s==='chargeW')return{img:f.special,lean:-.1};
@@ -799,6 +821,10 @@ function drawPen(col){if(!/^#[0-9a-f]{6}$/i.test(col))col='#2f7ae5';cx.lineWidth
  cx.fillStyle='#1a1410';cx.beginPath();cx.moveTo(17,-1.5);cx.lineTo(20,0);cx.lineTo(17,1.5);cx.fill();
  cx.fillStyle=col;cx.fillRect(-20,-4,30,8);cx.strokeRect(-20,-4,30,8);cx.fillStyle='rgba(255,255,255,.45)';cx.fillRect(-18,-3,26,2);
  cx.fillStyle='#d8dce4';cx.fillRect(-14,-6,3,12);cx.strokeRect(-14,-6,3,12)}
+function drawFan(){cx.lineWidth=2;cx.strokeStyle='#5a1430';cx.fillStyle='#ffd1e4';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,26,-2.6,-.55);cx.closePath();cx.fill();cx.stroke();
+ cx.fillStyle='#ff7fae';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,26,-1.9,-1.25);cx.closePath();cx.fill();cx.strokeStyle='#8a2a50';cx.lineWidth=1.5;
+ for(let a=-2.6;a<=-.5;a+=.35){cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a)*26,Math.sin(a)*26);cx.stroke()}
+ cx.fillStyle='#e8423f';cx.beginPath();cx.arc(0,0,4,0,7);cx.fill();cx.strokeStyle='rgba(255,190,220,.6)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,34,.4,1.4);cx.stroke()}
 function drawCamera(){cx.fillStyle='#2b2f38';cx.strokeStyle='#0d0f14';cx.lineWidth=2;cx.fillRect(-18,-12,36,24);cx.strokeRect(-18,-12,36,24);cx.fillRect(-8,-17,14,6);
  cx.fillStyle='#d8dce4';cx.fillRect(-18,-12,36,5);cx.fillStyle='#111';cx.beginPath();cx.arc(2,2,9,0,7);cx.fill();cx.fillStyle='#4fa8ff';cx.beginPath();cx.arc(2,2,6,0,7);cx.fill();
  cx.fillStyle='#e9f6ff';cx.beginPath();cx.arc(0,0,2,0,7);cx.fill();cx.fillStyle='#ffe14a';cx.fillRect(10,-10,5,4)}
@@ -812,6 +838,7 @@ function drawProj(p){
  cx.rotate(p.r);
  if(p.img.startsWith('crayon:')){drawCrayon(p.img.slice(7))}
  else if(p.img==='camera'){drawCamera()}
+ else if(p.img==='fan'){drawFan()}
  else if(p.img.startsWith('pen:')){drawPen(p.img.slice(4))}
  else if(p.img.startsWith('poster:')){drawPoster(p.img.slice(7))}
  else if(p.img==='ball'){cx.fillStyle='#fff';cx.strokeStyle='#2a0d05';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();cx.lineWidth=3;cx.strokeStyle='#d0142e';cx.beginPath();cx.arc(-6,-4,13,-.6,1.4);cx.stroke();cx.strokeStyle='#1d4fa8';cx.beginPath();cx.arc(7,6,13,2.6,4.4);cx.stroke()}
@@ -835,7 +862,8 @@ function drawPBox(p,x,lives){
  const im=p.f.idle,s=70/im.height;cx.drawImage(im,x+8,18,im.width*s,70);
  txt((run.duo?(p.idx+1)+'P ':'')+p.name,x+80,34,18,'#fff','left');txt(c.dept,x+320,34,13,'#ffb86b','right',undefined,undefined,700);
  bar(x+80,44,240,14,p.hp/p.max,p.hp/p.max<.3?'#ff3d6e':'#5ee06a');
- bar(x+80,66,240,8,p.gauge/100,p.gauge>=50?'#ffc23a':'#b87a2a');
+ bar(x+80,64,240,7,p.gauge/100,p.gauge>=50?'#ffc23a':'#b87a2a');
+ if(st.i>=SK_SEM){const r=1-(p.skcd||0)/SK_CD;bar(x+80,75,240,3,r,r>=1?'#7ff0ff':'#3a7090')}
  txt('熱血',x+80,90,12,'#ffd9b0','left',undefined,undefined,700);
  if(lives){const id=IMG.i_student_id_card;for(let i=0;i<Math.min(run.lives,6);i++)cx.drawImage(id,x+130+i*28,80,24,17)}
  if(p.atkUp>0)txt('攻擊UP '+Math.ceil(p.atkUp),x+320,90,12,'#ff9ab0','right');
@@ -992,7 +1020,7 @@ $('tbSolo').onclick=()=>openBoard('solo');$('tbDuo').onclick=()=>openBoard('duo'
 
 /* ---------- 線上雙人 ---------- */
 const NET={on:false,role:null,code:'',me:null,peer:null,started:false,unsubs:[],sendT:0,fxq:[],sfxq:[],lastA:0,lastS:0,inA:0,inS:0,inT:0,inTimer:null,busy:false};
-const SN=['idle','walk','attack','special','hurt','down','dead','enter','chase','windup','throw','chargeW','charge'];
+const SN=['idle','walk','attack','special','hurt','down','dead','enter','chase','windup','throw','chargeW','charge','skill'];
 const KINDS=Object.keys(EN);
 async function rtdb(){await Promise.race([fbReady,wait(8000)]);if(!FB)throw new Error('firebase');if(!FB.rt){FB.rt=await import(FB_BASE+'firebase-database.js');FB.rdb=FB.rt.getDatabase(FB.app,FBC.databaseURL)}return FB.rt}
 const rref=p=>FB.rt.ref(FB.rdb,'rooms/'+NET.code+(p?'/'+p:''));
@@ -1016,7 +1044,7 @@ async function netHost(name,pc){
   NET.unsubs.push(r.onValue(rref('g'),s=>{const had=!!NET.peer,v=s.val();NET.peer=v&&typeof v==='object'?{n:S10(v.n)||'2P',pc:PC[v.pc]?v.pc:'jp'}:null;lobbyRender();
    if(had&&!NET.peer&&NET.started){toast('隊友離線了，你可以繼續一個人打下去。',5000);peerLeft()}}));
   NET.unsubs.push(r.onValue(rref('i'),s=>{const v=s.val();if(!v)return;const K=IN[1].K,k=+v.k||0;K.left=k&1?1:0;K.right=k&2?1:0;K.up=k&4?1:0;K.down=k&8?1:0;
-   if((+v.a||0)>NET.lastA)IN[1].P.add('atk');if((+v.s||0)>NET.lastS)IN[1].P.add('sp');NET.lastA=+v.a||0;NET.lastS=+v.s||0}));
+   if((+v.a||0)>NET.lastA)IN[1].P.add('atk');if((+v.s||0)>NET.lastS)IN[1].P.add('sp');if((+v.x||0)>(NET.lastX||0))IN[1].P.add('sk');NET.lastA=+v.a||0;NET.lastS=+v.s||0;NET.lastX=+v.x||0}));
   lobbyRender();
  }catch(e){console.warn(e);lobbyErr('無法建立房間，請確認網路連線後再試一次。')}}
 async function netJoin(code,name,pc){
@@ -1025,7 +1053,7 @@ async function netJoin(code,name,pc){
   if(!snap.exists()||!(snap.val()||{}).h){NET.me=null;lobbyRender();lobbyErr('找不到這個房號。請確認房號，或請房主重新整理後再建一次房間。');NET.code='';return}
   const v=snap.val();if(v.g){lobbyErr('這個房間已經有兩位玩家了。');NET.code='';return}
   await r.set(rref('g'),{n:name,pc});netKeepAlive(r,()=>NET.started?0:r.set(rref('g'),{n:name,pc}),()=>r.onDisconnect(rref('g')).remove());
-  NET.on=true;MODE='guest';NET.peer={n:S10(v.h&&v.h.n)||'1P',pc:PC[v.h&&v.h.pc]?v.h.pc:'jp'};NET.inA=NET.inS=0;$('lbErr').textContent='';
+  NET.on=true;MODE='guest';NET.peer={n:S10(v.h&&v.h.n)||'1P',pc:PC[v.h&&v.h.pc]?v.h.pc:'jp'};NET.inA=NET.inS=NET.inX=0;$('lbErr').textContent='';
   NET.unsubs.push(r.onValue(rref('h'),s=>{if(!s.exists()&&NET.on){toast('房主已經離開房間了。',5000);netLeave();MODE='solo';go('title')}}));
   NET.unsubs.push(r.onValue(rref('ui'),s=>guestUI(s.val())));
   NET.unsubs.push(r.onValue(rref('s'),s=>guestSnap(s.val())));
@@ -1041,17 +1069,17 @@ function netUI(o){if(MODE!=='host'||!NET.on)return;o.rid=run.rid;o.pl=run.player
 function netAgain(){NET.started=false;run=null;netUI2({sc:'lobby'});lobbyRender();go('lobby')}
 function netUI2(o){if(!NET.on)return;try{FB.rt.set(rref('ui'),o)}catch(e){}}
 function peerLeft(){if(st&&pls.length>1){pls=pls.slice(0,1);pl=pls[0]}if(run&&run.players.length>1)run.players=run.players.slice(0,1);IN[1].K.left=IN[1].K.right=IN[1].K.up=IN[1].K.down=0}
-$('bLobbyGo').onclick=()=>{if(MODE!=='host'||!NET.peer)return;ac();sid=String(R(0,1)).slice(2,8);run=newRun([{name:NET.me.n,pc:NET.me.pc},{name:NET.peer.n,pc:NET.peer.pc}]);NET.started=true;NET.lastA=NET.lastS=0;openIntro()};
+$('bLobbyGo').onclick=()=>{if(MODE!=='host'||!NET.peer)return;ac();sid=String(R(0,1)).slice(2,8);run=newRun([{name:NET.me.n,pc:NET.me.pc},{name:NET.peer.n,pc:NET.peer.pc}]);NET.started=true;NET.lastA=NET.lastS=NET.lastX=0;openIntro()};
 $('bLobbyLeave').onclick=()=>{netLeave();MODE='solo';go('duo')};
 $('bCopy').onclick=async()=>{const url=location.origin+location.pathname+'#join'+NET.code;try{await navigator.clipboard.writeText(url);toast('邀請連結已複製！貼給朋友就能直接加入。',3500)}catch(e){toast('房號是 <b>'+esc(NET.code)+'</b>，請告訴你的朋友。',5000)}};
 function netSendIn(){if(MODE!=='guest'||!NET.on)return;const now=performance.now();
- const send=()=>{NET.inTimer=null;NET.inT=performance.now();const K=IN[0].K;try{FB.rt.set(rref('i'),{k:(K.left?1:0)|(K.right?2:0)|(K.up?4:0)|(K.down?8:0),a:NET.inA,s:NET.inS})}catch(e){}};
+ const send=()=>{NET.inTimer=null;NET.inT=performance.now();const K=IN[0].K;try{FB.rt.set(rref('i'),{k:(K.left?1:0)|(K.right?2:0)|(K.up?4:0)|(K.down?8:0),a:NET.inA,s:NET.inS,x:NET.inX||0})}catch(e){}};
  if(now-NET.inT>15)send();else if(!NET.inTimer)NET.inTimer=setTimeout(send,15-(now-NET.inT))}
 const r2=v=>Math.round(v*100)/100;
 function netSendSnap(){if(NET.busy||!st)return;
  const o={i:st.i,ph:st.phase,w:r2(st.warnT),sh:r2(st.shake),cb:st.combo,pts:run.total+st.stats.points,lv:run.lives,pz:paused?1:0,b:st.boss?st.boss.id:-1,
   bn:st.banner?[st.banner.txt,r2(st.banner.t)]:0,
-  P:pls.map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.z),SN.indexOf(p.state),r2(p.t),p.face,p.flash>0?1:0,r2(p.inv),Math.round(p.hp),p.max,Math.round(p.gauge),Math.ceil(p.atkUp),Math.ceil(p.spdUp)]),
+  P:pls.map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.z),SN.indexOf(p.state),r2(p.t),p.face,p.flash>0?1:0,r2(p.inv),Math.round(p.hp),p.max,Math.round(p.gauge),Math.ceil(p.atkUp),Math.ceil(p.spdUp),r2(p.skcd||0)]),
   E:st.en.map(e=>[e.id,KINDS.indexOf(e.kind),Math.round(e.x),Math.round(e.y),Math.round(e.z),SN.indexOf(e.state),r2(e.t),e.face,e.flash>0?1:0,Math.round(e.hp),e.max,e.dead?1:0,e.moving?1:0,r2(e.alpha==null?1:e.alpha)]),
   R:st.pr.map(p=>[Math.round(p.x),Math.round(p.y),p.img,r2(p.r),p.vx>0?1:-1]),
   I:st.it.map(i=>[i.k,Math.round(i.x),Math.round(i.y),r2(i.t),r2(i.life)]),
@@ -1084,7 +1112,7 @@ function guestSnap(v){if(!v||MODE!=='guest'||!st||scene!=='play'||+v.i!==st.i)re
  if(v.pz&&!pzShown){pzShown=true;toast('房主暫停了遊戲…',2500)}else if(!v.pz)pzShown=false;
  const now=performance.now();
  (v.P||[]).forEach((a,k)=>{const p=pls[k];if(!p||!Array.isArray(a))return;const hs=SN[a[3]],mine=k===1;if(!mine)netVel(p,N(a[0]),N(a[1]),now);p.tx=N(a[0]);p.ty=N(a[1]);p.z=N(a[2]);
-  if(mine){p.hs=hs;const busy=hs==='hurt'||hs==='down'||hs==='dead';if(busy||!(p.pl>0)&&hs!=='walk'&&hs!=='idle')setSt(p,hs,N(a[4]));if(busy)p.pl=0}else{setSt(p,hs,N(a[4]));p.face=a[5]<0?-1:1}if(a[6])p.flash=.1;p.inv=N(a[7]);p.hp=N(a[8]);p.max=N(a[9])||1;p.gauge=N(a[10]);p.atkUp=N(a[11]);p.spdUp=N(a[12])});
+  if(mine){p.hs=hs;const busy=hs==='hurt'||hs==='down'||hs==='dead';if(busy||!(p.pl>0)&&hs!=='walk'&&hs!=='idle')setSt(p,hs,N(a[4]));if(busy)p.pl=0}else{setSt(p,hs,N(a[4]));p.face=a[5]<0?-1:1}if(a[6])p.flash=.1;p.inv=N(a[7]);p.hp=N(a[8]);p.max=N(a[9])||1;p.gauge=N(a[10]);p.atkUp=N(a[11]);p.spdUp=N(a[12]);p.skcd=N(a[13])});
  if(Array.isArray(v.P)&&v.P.length<pls.length)pls=pls.slice(0,v.P.length);
  const seen=new Set();
  for(const a of (v.E||[])){if(!Array.isArray(a))continue;let e=EMAP.get(a[0]);if(!e){e=mkView(a);EMAP.set(a[0],e)}
@@ -1103,7 +1131,7 @@ function guestUpdate(dt){
   if(o.tx!=null){if((o.ex=(o.ex||0)+dt)<.12&&!o.dead&&o.state!=='down'){o.tx+=(o.vx2||0)*dt;o.ty+=(o.vy2||0)*dt}o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k}o.t+=dt;o.flash=Math.max(0,o.flash-dt)}
  if(me){me.t+=dt;me.flash=Math.max(0,me.flash-dt);me.pl=Math.max(0,(me.pl||0)-dt);
   const K=IN[0].K,mx=K.right-K.left,my=K.down-K.up,busy=me.hs==='hurt'||me.hs==='down'||me.hs==='dead';
-  if(!(me.pl>0)&&(me.state==='attack'||me.state==='special')&&(me.hs==='idle'||me.hs==='walk'||me.hs==null)){me.state='idle';me.t=0}
+  if(!(me.pl>0)&&(me.state==='attack'||me.state==='special'||me.state==='skill')&&(me.hs==='idle'||me.hs==='walk'||me.hs==null)){me.state='idle';me.t=0}
   if(!busy&&!(me.pl>0)&&(me.state==='idle'||me.state==='walk')){const sp=210*PC[me.pc].spd*(me.spdUp>0?1.4:1);
    me.x+=mx*sp*dt;me.y+=my*sp*.6*dt;if(mx)me.face=mx;const ns=mx||my?'walk':'idle';if(me.state!==ns){me.state=ns;me.t=0}}
   if(me.tx!=null){const ex=me.tx-me.x,ey=me.ty-me.y,far=Math.abs(ex)>140||Math.abs(ey)>70;
@@ -1120,11 +1148,11 @@ addEventListener('pagehide',()=>{if(NET.on)netLeave()});
 // 唯讀狀態（給測試用）
 window.__ntcust=Object.freeze({state:()=>({scene,mode:MODE,room:NET.code,peer:!!NET.peer,paused,sem:run?run.sem:-1,lives:run?run.lives:-1,en:st?st.en.length:0,boss:!!(st&&st.boss),pls:pls.map(p=>[Math.round(p.x),Math.round(p.y),p.state,Math.round(p.hp)])})});
 /* ---------- 主迴圈 ---------- */
-let last=performance.now(),spReady=false;
+let last=performance.now(),spReady=false,skReady=false;
 function loop(n){
  const dt=Math.min(1/30,(n-last)/1000);last=n;
  const me=pls[meIdx()]||pls[0];
- if(scene==='play'&&st&&me){const rd=me.gauge>=50;if(rd!==spReady){spReady=rd;$('tSp').classList.toggle('ready',rd)}}
+ if(scene==='play'&&st&&me){const rd=me.gauge>=50;if(rd!==spReady){spReady=rd;$('tSp').classList.toggle('ready',rd)}const kr=!(me.skcd>0);if(kr!==skReady){skReady=kr;$('tSk').classList.toggle('ready',kr)}}
  if(scene==='play'&&st){if(MODE==='guest')guestUpdate(dt);else if(!paused)update(dt);if(st)render();else renderTitle(dt)}
  else if(IMG.bg_gate)renderTitle(dt);
  requestAnimationFrame(loop)}
