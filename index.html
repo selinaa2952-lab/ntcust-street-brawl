@@ -497,6 +497,10 @@ function renderPicks(el,cur){el.innerHTML=Object.entries(PC).map(([k,c])=>`<butt
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
+const BUILD='20261212c';
+async function checkBuild(){try{if(window.claude||NET.on||st)return;
+ const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
+ if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
 const ONLINE_OK=()=>!!(FBC.apiKey&&FBC.databaseURL&&!window.claude);
 function openSign(mode){
  if((mode==='host'||mode==='guest')&&!ONLINE_OK()){toast('線上合作要用 GitHub 網址開遊戲才能玩：<br><b>selinaa2952-lab.github.io/ntcust-street-brawl</b>',7000);return}
@@ -1003,7 +1007,7 @@ async function netHost(name,pc){
    const res=await r.runTransaction(ref,cur=>cur&&Date.now()-(+cur.ts||0)<216e5?undefined:{h:{n:name,pc},ts:Date.now()});if(res.committed)NET.code=code}
   if(!NET.code)throw new Error('code');
   NET.on=true;MODE='host';$('lbErr').textContent='';
-  netKeepAlive(r,()=>r.update(rref(),{off:null,ts:Date.now()}),()=>r.onDisconnect(rref()).update({off:true}));
+  netKeepAlive(r,()=>r.update(rref(),{ts:Date.now()}),()=>{});
   NET.unsubs.push(r.onValue(rref('g'),s=>{const had=!!NET.peer,v=s.val();NET.peer=v&&typeof v==='object'?{n:S10(v.n)||'2P',pc:PC[v.pc]?v.pc:'jp'}:null;lobbyRender();
    if(had&&!NET.peer&&NET.started){toast('隊友離線了，你可以繼續一個人打下去。',5000);peerLeft()}}));
   NET.unsubs.push(r.onValue(rref('i'),s=>{const v=s.val();if(!v)return;const K=IN[1].K,k=+v.k||0;K.left=k&1?1:0;K.right=k&2?1:0;K.up=k&4?1:0;K.down=k&8?1:0;
@@ -1013,7 +1017,7 @@ async function netHost(name,pc){
 async function netJoin(code,name,pc){
  NET.role='guest';NET.me={n:name,pc};NET.peer=null;NET.code=code;$('lbErr').textContent='連線中…';lobbyRender();go('lobby');
  try{const r=await rtdb(),snap=await r.get(rref());
-  if(!snap.exists()||!(snap.val()||{}).h){lobbyErr('找不到這個房號，請確認後再試一次。');NET.code='';return}
+  if(!snap.exists()||!(snap.val()||{}).h){NET.me=null;lobbyRender();lobbyErr('找不到這個房號。請確認房號，或請房主重新整理後再建一次房間。');NET.code='';return}
   const v=snap.val();if(v.g){lobbyErr('這個房間已經有兩位玩家了。');NET.code='';return}
   await r.set(rref('g'),{n:name,pc});netKeepAlive(r,()=>NET.started?0:r.set(rref('g'),{n:name,pc}),()=>r.onDisconnect(rref('g')).remove());
   NET.on=true;MODE='guest';NET.peer={n:S10(v.h&&v.h.n)||'1P',pc:PC[v.h&&v.h.pc]?v.h.pc:'jp'};NET.inA=NET.inS=0;$('lbErr').textContent='';
@@ -1108,7 +1112,7 @@ function loop(n){
  else if(IMG.bg_gate)renderTitle(dt);
  requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='play'&&MODE!=='guest')setPause(true)});
-Promise.all([load(),Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0,new Promise(r=>setTimeout(r,2500))])]).then(()=>{go('title');requestAnimationFrame(loop);loadRest();
+Promise.all([load(),Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px "Noto Sans TC"'),document.fonts.load('20px "Press Start 2P"')]).catch(()=>0):0,new Promise(r=>setTimeout(r,2500))])]).then(()=>{go('title');requestAnimationFrame(loop);loadRest();checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild()});
  const m=/^#join(\d{4})$/.exec(location.hash);if(m){$('inRoom').value=m[1];openSign('guest')}});
 }
 
