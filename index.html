@@ -116,6 +116,7 @@ button{font:inherit;cursor:pointer}
 .bd{font-size:1.35cqw;margin:0;line-height:1.25}
 .bd div{display:flex;justify-content:space-between;border-bottom:.12cqw dotted #b89a70;padding:.15cqw 0}
 .bd div span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.bd.sum{align-self:center;display:grid;gap:1.2cqw}.bd.sum .tot{font-size:2.6cqw;padding-bottom:.6cqw}.bd.sum>div:last-child{font-size:1.8cqw}
 .bd .tot{font-size:1.8cqw;font-weight:900;border-bottom:.3cqw solid #2a160c;color:#c2142e}
 .gpa{text-align:center;border:.3cqw solid #2a160c;border-radius:1cqw;padding:1cqw;background:#fffaf0}
 .gpa b{display:block;font:900 3.8cqw/1 "Noto Sans TC";color:#c2142e}
@@ -893,7 +894,7 @@ function showReport(d){
  $('sheet').innerHTML=`<header><div><h2>國立臺中科技大學　學期成績單</h2><div style="font-size:1.5cqw">${esc(SEMS[i].t)}　第 ${i+1} 學期</div></div><div class="meta">暱稱：${esc(d.who)}<br>${d.sid?'學號：'+esc(d.sid)+'　':''}${esc(d.dept)}</div></header>
  <div class="stamp">${d.stamp==='優秀'?'優秀':'及格'}</div>
  <table><thead><tr><th>科目</th><th>授課</th><th>學分</th><th>分數</th><th>等第</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${num(r[2])}</td><td class="n">${num(r[3])}</td><td class="gr">${grade(num(r[3]))[1]}</td></tr>`).join('')}</tbody></table>
- <div class="cols"><div class="bd">${B.map(b=>`<div><span>${esc(b[0])}</span><span>+${num(b[1]).toLocaleString()}</span></div>`).join('')}<div class="tot"><span>本學期總分</span><span data-c="${num(d.stageTotal)}">0</span></div><div><span>累積總分</span><span>${num(d.total).toLocaleString()}</span></div></div>
+ <div class="cols"><div class="bd sum"><div class="tot"><span>本學期總分</span><span data-c="${num(d.stageTotal)}">0</span></div><div><span>累積總分</span><span>${num(d.total).toLocaleString()}</span></div></div>
  <div class="rcol"><div class="gpa"><span>學期 GPA</span><b>${num(d.semGPA).toFixed(2)}</b><span>累計 GPA ${num(d.cum).toFixed(2)} ‧ 已修 ${num(d.cr)} 學分</span></div><div class="row"><button class="btn" id="bNext" ${g?'disabled':''}>${g?'等待房主…':last?'參加畢業典禮 ▶':'前往 '+esc(SEMS[Math.min(7,i+1)].t)+' ▶'}</button></div></div></div>`;
  go('report');
  const el=$('sheet').querySelector('[data-c]'),tgt=+el.dataset.c,t0=performance.now();
