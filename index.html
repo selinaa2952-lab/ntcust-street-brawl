@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#140b08">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,6 +181,9 @@ body.lock{overflow:hidden}
  .touch .bar{display:none}
 }
 .touch body,body.touch{overscroll-behavior:none;touch-action:manipulation}
+body.touch{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;min-height:0}
+html:has(body.touch){height:100%;overflow:hidden;overscroll-behavior:none}
+body.touch .stage,body.touch canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .touch .hint{font-size:max(11px,1.45cqw)}.touch .btn{font-size:max(14px,2.3cqw)}
 .touch .pick b{font-size:max(12px,1.8cqw)}.touch .pick small{font-size:max(10px,1.3cqw)}
 .touch .form label{font-size:max(13px,1.9cqw)}.touch .sid{font-size:max(10px,1.5cqw)}
@@ -483,6 +486,10 @@ $('tPause').onclick=()=>{if(MODE==='guest')toast('線上模式只有房主可以
 $('tMute').onclick=()=>{$('bMute').click();$('tMute').style.opacity=muted?.45:1};
 $('tFs').onclick=()=>toggleFS();
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#tc'))e.preventDefault()});
+function canScroll(n){for(;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1)return true}return false}
+document.addEventListener('touchmove',e=>{if(document.body.classList.contains('touch')&&(e.touches.length>1||!canScroll(e.target)))e.preventDefault()},{passive:false});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+addEventListener('scroll',()=>{if(document.body.classList.contains('touch')&&(scrollX||scrollY))scrollTo(0,0)},{passive:true});
 const isPortrait=()=>matchMedia('(orientation:portrait)').matches;
 function orient(){if(document.body.classList.contains('touch')&&isPortrait()&&scene==='play'&&!paused&&MODE!=='guest')setPause(true)}
 addEventListener('resize',orient);addEventListener('orientationchange',orient);
@@ -511,7 +518,7 @@ function renderPicks(el,cur){const n=Object.keys(PC).length;el.style.setProperty
 renderPicks($('picks'),pick);renderPicks($('picks2'),pick2);
 $('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick=b.dataset.k;$('picks').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
 $('picks2').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;pick2=b.dataset.k;$('picks2').querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.swing()};
-const BUILD='20261217a';
+const BUILD='20261217b';
 async function checkBuild(){try{if(window.claude||NET.on||st)return;
  const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),v=j&&String(j.v||'');
  if(v&&v!==BUILD&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}catch(e){}}
@@ -891,7 +898,7 @@ function drawHUD(){
  if(st.banner){const k=st.banner.t;cx.globalAlpha=Math.min(1,k*3);cx.fillStyle='rgba(20,8,4,.55)';cx.fillRect(0,H/2-56,W,84);txt(st.banner.txt,W/2,H/2+4,46,'#fff');cx.globalAlpha=1}}
 function render(){
  if(!st)return;
- const sh=st.shake>0?st.shake*14:0;
+ const sh=st.shake>0?Math.min(st.shake,.3)*(document.body.classList.contains('touch')?6:14):0;
  cx.save();cx.translate(R(-sh,sh),R(-sh,sh));
  drawBG(st.bg,st.s.tint);
  for(const it of st.it)drawItem(it);
