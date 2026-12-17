@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>中科大街頭快打｜遊戲後台</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#1c0f0a;--card:#fff8ee;--ink:#2a160c;--sub:#7a4a30;--line:#e2cfb4;--acc:#ff7a1a;--acc2:#d9530a;--ok:#2e9b4f;--bad:#c62f3a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#5a2412,var(--bg) 60%);color:var(--ink);font:15px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#140b08ee;color:#ffe9d2;display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:2px solid var(--acc);backdrop-filter:blur(6px)}
+header h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.04em}
+header h1 small{font-weight:500;color:#ffb86b;margin-left:8px;font-size:13px}
+header .sp{flex:1}
+header .who{font-size:13px;color:#ffd9b0}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 80px}
+.btn{appearance:none;border:0;border-radius:10px;padding:9px 16px;font:700 14px inherit;font-family:inherit;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 2px 0 var(--acc2)}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 2px 0 #c9a77d;border:1px solid #c9a77d}
+.btn.danger{background:var(--bad);box-shadow:0 2px 0 #8a1e26}
+.btn.sm{padding:5px 10px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{appearance:none;border:0;border-radius:999px;padding:8px 16px;font:700 14px inherit;font-family:inherit;background:#3a1d12;color:#ffd9b0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px #0006;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:19px}
+.card p.help{margin:0 0 14px;color:var(--sub);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13.5px}
+label.f small{font-weight:400;color:var(--sub);font-size:12px}
+input[type=text],input[type=number],select,textarea{font:15px inherit;font-family:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+textarea{min-height:58px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.msg{font-size:13.5px;font-weight:700}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.sem{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fffdf8}
+.sem h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+.sem h3 b{background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px}
+.boxs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.drop{border:2px dashed #c9a77d;border-radius:12px;background:#fff;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;cursor:pointer;text-align:center;font-size:13px;color:var(--sub);position:relative}
+.drop img{max-height:110px;max-width:100%;image-rendering:pixelated}
+.drop b{color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.item img{height:56px;width:56px;object-fit:contain;image-rendering:pixelated;background:#f3e6d2;border-radius:8px}
+.item .t{flex:1;min-width:0}.item .t b{display:block}.item .t small{color:var(--sub)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#ffe2c6;color:#8a3a0a;margin-left:6px}
+.tag.off{background:#e8e2da;color:#776}
+.bgprev{position:relative;width:100%;max-width:640px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#3a1d12 center/cover}
+.bgprev .ln{position:absolute;left:0;right:0;border-top:2px dashed #ffe14a;pointer-events:none}
+.bgprev .ln span{position:absolute;right:6px;top:-20px;background:#000a;color:#ffe14a;font-size:11px;padding:1px 6px;border-radius:4px}
+.lock{background:#3a1d12;color:#ffd9b0;border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:14px}
+.lock b{color:#fff}
+.hidden{display:none!important}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+@media(max-width:720px){.boxs{grid-template-columns:repeat(2,minmax(0,1fr))}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+ <h1>中科大街頭快打<small>遊戲後台</small></h1>
+ <span class="sp"></span>
+ <span class="who" id="who">尚未登入</span>
+ <button class="btn sm" id="bIn">用 Google 登入</button>
+ <button class="btn sm ghost hidden" id="bOut">登出</button>
+ <a class="btn sm ghost" href="./" target="_blank" rel="noopener">開啟遊戲 ↗</a>
+</header>
+<main>
+ <div class="lock" id="lock"><b>請先登入。</b>只有遊戲管理者的 Google 帳號可以修改設定；其他人登入後也只能看，不能儲存。改完按各頁的「儲存」，所有玩家下次打開遊戲就會套用。</div>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-t="diff" aria-selected="true">難度參數</button>
+  <button role="tab" data-t="sems" aria-selected="false">關卡內容</button>
+  <button role="tab" data-t="profs" aria-selected="false">老師</button>
+  <button role="tab" data-t="chars" aria-selected="false">角色與敵人</button>
+  <button role="tab" data-t="scenes" aria-selected="false">場景</button>
+ </nav>
+ <fieldset id="fs" disabled>
+
+ <section class="card" data-p="diff">
+  <h2>難度參數</h2>
+  <p class="help">敵人的血量和攻擊力是「第一關的倍率 + 每過一關增加的量」。例如血量 0.85 + 0.22，第一關是 0.85 倍，第八關是 0.85 + 0.22 × 7 = 2.39 倍。留空就用預設值。</p>
+  <div class="grid" id="diffGrid"></div>
+  <div class="bar"><span class="msg" id="mDiff"></span><button class="btn ghost" type="button" id="bDiffReset">全部還原預設</button><button class="btn" type="button" id="bDiffSave">儲存難度參數</button></div>
+ </section>
+
+ <section class="card hidden" data-p="sems">
+  <h2>關卡內容（8 個學期）</h2>
+  <p class="help">每一關的名稱、地點、背景場景和魔王。魔王選「警衛王伯」或「校長」時，可以自己寫課名、魔王稱號和說明；選老師時，說明會用「老師」分頁裡的台詞。</p>
+  <div id="semList"></div>
+  <div class="bar"><span class="msg" id="mSems"></span><button class="btn ghost" type="button" id="bSemsReset">全部還原預設</button><button class="btn" type="button" id="bSemsSave">儲存關卡內容</button></div>
+ </section>
+
+ <section class="card hidden" data-p="profs">
+  <h2>老師（各關魔王）</h2>
+  <p class="help">老師的圖片不變，可以改系名、姓名、課名和出場台詞。</p>
+  <div id="profList"></div>
+  <div class="bar"><span class="msg" id="mProfs"></span><button class="btn ghost" type="button" id="bProfsReset">全部還原預設</button><button class="btn" type="button" id="bProfsSave">儲存老師資料</button></div>
+ </section>
+
+ <section class="card hidden" data-p="chars">
+  <h2>新增角色或敵人</h2>
+  <p class="help">上傳 4 張去背 PNG：待機、攻擊、必殺、跑步。只有「待機」是必填，其他沒上傳就用待機圖代替。圖片會自動裁掉透明邊並縮小。角色的招式會沿用你選的「招式範本」。</p>
+  <div class="grid">
+   <label class="f">類型<select id="cType"><option value="player">可選角色（玩家）</option><option value="enemy">小兵敵人</option></select></label>
+   <label class="f">名稱<input type="text" id="cName" maxlength="10" placeholder="例：觀光系學妹"></label>
+   <label class="f pOnly">科系（選角畫面大字）<input type="text" id="cDept" maxlength="8" placeholder="例：觀光系"></label>
+   <label class="f">招式範本<select id="cBeh"></select><small id="cBehHelp"></small></label>
+   <label class="f">血量<input type="number" id="cHp" step="1"><small id="cHpHelp"></small></label>
+   <label class="f pOnly">攻擊力<input type="number" id="cAtk" step="1" min="4" max="40"><small>4～40，原有角色 9～14</small></label>
+   <label class="f pOnly">移動速度<input type="number" id="cSpd" step="0.01" min="0.6" max="1.6"><small>0.6～1.6，原有角色 0.92～1.12</small></label>
+   <label class="f pOnly">必殺技名稱<input type="text" id="cSp" maxlength="10"></label>
+   <label class="f pOnly">技能名稱（第 6 關解鎖）<input type="text" id="cSk" maxlength="10"></label>
+   <label class="f pOnly">選角說明（一句話）<input type="text" id="cDesc" maxlength="30" placeholder="例：均衡型 ‧ 擅長…"></label>
+   <label class="f eOnly">攻擊力<input type="number" id="cDmg" step="1" min="1" max="40"><small>1～40，原有小兵 6～9</small></label>
+   <label class="f eOnly">移動速度<input type="number" id="cESpd" step="1" min="40" max="260"><small>40～260，原有小兵 85～178</small></label>
+   <label class="f eOnly">身高（像素）<input type="number" id="cH" step="1" min="60" max="200"><small>60～200，一般人約 126～132，狗 84</small></label>
+   <label class="f eOnly">打倒得分<input type="number" id="cPts" step="10" min="10" max="5000"></label>
+   <label class="f eOnly">從第幾關開始出現<select id="cMin"></select></label>
+   <label class="f eOnly">出現頻率<select id="cW"><option value="1">偶爾</option><option value="2" selected>普通</option><option value="4">常常</option><option value="8">很多</option></select></label>
+   <label class="f">圖中角色面向<select id="cFlip"><option value="0">面向右邊</option><option value="1">面向左邊</option></select><small>照你畫的圖選，遊戲會自動翻轉</small></label>
+  </div>
+  <div class="boxs" style="margin-top:14px" id="drops"></div>
+  <div class="bar"><span class="msg" id="mChar"></span><button class="btn" type="button" id="bCharAdd">新增並上線</button></div>
+ </section>
+ <section class="card hidden" data-p="chars">
+  <h2>已新增的角色與敵人</h2>
+  <p class="help">可以暫時停用（遊戲裡不會出現）或刪除。可選角色最多同時啟用 4 個。</p>
+  <div class="list" id="charList"><p class="help">還沒有新增任何角色。</p></div>
+ </section>
+
+ <section class="card hidden" data-p="scenes">
+  <h2>新增場景</h2>
+  <p class="help">上傳一張橫向背景圖，會自動裁成 16:9（960 × 540）。拉動下面兩條線，設定角色可以走動的地面範圍（黃色虛線之間）。新增後到「關卡內容」把某一關的場景換成它。</p>
+  <div class="grid">
+   <label class="f">場景名稱<input type="text" id="sName" maxlength="20" placeholder="例：圖書館前草地"></label>
+   <label class="f">地面上緣<input type="range" id="sF0" min="300" max="520" value="402"><small id="sF0v">402</small></label>
+   <label class="f">地面下緣<input type="range" id="sF1" min="320" max="540" value="508"><small id="sF1v">508</small></label>
+  </div>
+  <div class="drop" style="margin-top:12px;min-height:90px" id="sDrop"><b>選擇背景圖</b><span>JPG 或 PNG，建議 16:9</span><input type="file" id="sFile" accept="image/png,image/jpeg,image/webp"></div>
+  <div class="bgprev" style="margin-top:12px" id="sPrev"><div class="ln" id="sL0"><span>地面上緣</span></div><div class="ln" id="sL1"><span>地面下緣</span></div></div>
+  <div class="bar"><span class="msg" id="mScene"></span><button class="btn" type="button" id="bSceneAdd">新增場景</button></div>
+ </section>
+ <section class="card hidden" data-p="scenes">
+  <h2>已新增的場景</h2>
+  <div class="list" id="sceneList"><p class="help">還沒有新增任何場景。</p></div>
+ </section>
+ </fieldset>
+</main>
+<script src="firebase-config.js"></script>
+<script type="module">
+const DEF_D={hpBase:.85,hpStep:.22,dmgBase:.9,dmgStep:.2,needBase:4,needStep:1,capBase:2,drop:.15,lives:3,livesDuo:5,skSem:5,skCd:3.5};
+const DEF_SEMS=[
+ {t:'大一上學期',bg:'gate',loc:'三民路校門口',tint:0,boss:'gboss',course:'新生入門：校園安全',teacher:'警衛隊長 王伯',desc:'新生第一天就被擋在三民路校門口！打倒王伯，進入校園。'},
+ {t:'大一下學期',bg:'honglou',loc:'紅樓與資訊大樓',tint:0,boss:'prof',p:0},
+ {t:'大二上學期',bg:'design',loc:'昌明樓設計工坊中庭',tint:0,boss:'prof',p:1},
+ {t:'大二下學期',bg:'zhongzheng',loc:'中正大樓前廣場',tint:0,boss:'prof',p:2},
+ {t:'大三上學期',bg:'library',loc:'中商大樓與圖書館',tint:0,boss:'prof',p:3},
+ {t:'大三下學期',bg:'yizhong',loc:'一中街側門美食街',tint:0,boss:'prof',p:4},
+ {t:'大四上學期',bg:'track',loc:'田徑場與體育館',tint:0,boss:'prof',p:5},
+ {t:'大四下學期',bg:'gate',loc:'三民路校門口（畢業前夜）',tint:2,boss:'principal',course:'畢業口試',teacher:'最終大魔王 校長',desc:'畢業前夜回到校門口，校長揮著權杖擋住去路，記過單滿天飛！'}
+];
+const DEF_PROF=[
+ {img:'c_prof1_special',dept:'資管系',name:'李銘峰老師',course:'資訊管理導論',proj:'i_it_circuit_board',line:'「AI 都寫好了，你的報告呢？」'},
+ {img:'c_prof2_special',dept:'商設系',name:'趙樹人老師',course:'商業設計基礎',proj:'crayon',line:'「這個構圖，重做。」'},
+ {img:'c_prof3_special',dept:'護理系',name:'謝惠玲老師',course:'基本護理學',proj:'i_nursing_first_aid_kit',line:'「打針技術考，現在開始。」'},
+ {img:'c_prof4_special',dept:'應英系',name:'李右芷老師',course:'英語會話',proj:'i_ntcust_textbook',line:'「Speak English, please!」'},
+ {img:'c_prof5_special',dept:'財金系',name:'李靜芠老師',course:'財務管理',proj:'paper:F',line:'「期末考，算到小數點後四位。」'},
+ {img:'c_prof6_special',dept:'企管系',name:'林宜欣老師',course:'管理學',proj:'paper:退件',line:'「企劃書，退件。」'}
+];
+const BG_NAMES={gate:'三民路校門口',honglou:'紅樓與資訊大樓',design:'昌明樓設計工坊',zhongzheng:'中正大樓廣場',library:'圖書館',yizhong:'一中街夜市',track:'田徑場'};
+const BEH={jp:'應日系（扇子、旋風踢）',nurse:'護理系（針筒、回血）',it:'資工系（光束、震波）',design:'商設系（海報、衝刺）'};
+const BEH_HELP={jp:'必殺：向前突進的旋風踢；技能：丟出旋轉扇子',nurse:'必殺：回血並震開周圍；技能：往前連刺三下',it:'必殺：貫穿一排的光束；技能：震開周圍敵人',design:'必殺：丟出三卷海報；技能：往前衝刺'};
+const BEH_DEF={jp:{hp:100,atk:12,spd:1.02,sp:'櫻花旋風踢',sk:'扇子迴旋斬'},nurse:{hp:120,atk:9,spd:1,sp:'急救包爆發',sk:'針筒三連刺'},it:{hp:95,atk:10,spd:1.12,sp:'全像代碼砲',sk:'藍屏震波'},design:{hp:105,atk:14,spd:.92,sp:'海報連發',sk:'麥克筆衝刺'}};
+const BASE={delinquent:'近戰型（像不良少年）',volley:'遠程型（像排球隊員，會丟球）',dog:'快速型（像流浪狗）',ta:'遠程型（像代課老師，會丟書）'};
+const BASE_DEF={delinquent:{hp:58,dmg:9,spd:115,h:130,pts:130},volley:{hp:50,dmg:8,spd:105,h:128,pts:140},dog:{hp:32,dmg:6,spd:178,h:84,pts:90},ta:{hp:62,dmg:8,spd:85,h:126,pts:150}};
+const DIFF_UI=[
+ ['hpBase','第一關敵人血量倍率',.2,5,.01,'預設 0.85'],['hpStep','每過一關血量增加',0,1,.01,'預設 0.22'],
+ ['dmgBase','第一關敵人攻擊倍率',.2,5,.01,'預設 0.9'],['dmgStep','每過一關攻擊增加',0,1,.01,'預設 0.2'],
+ ['needBase','第一關要打倒幾個小兵魔王才出現',1,30,1,'預設 4'],['needStep','每過一關多打幾個',0,5,.5,'預設 1'],
+ ['capBase','第一關畫面上最多幾個小兵',1,6,1,'預設 2，每兩關會再多 1 個'],['drop','小兵掉道具機率',0,1,.01,'0～1，預設 0.15（15%）'],
+ ['lives','單人模式幾條命',1,9,1,'預設 3'],['livesDuo','合作模式共用幾條命',1,9,1,'預設 5'],
+ ['skSem1','第幾關開始解鎖技能',1,8,1,'預設 6（大三下）'],['skCd','技能冷卻秒數',.5,30,.5,'預設 3.5']];
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FBC=window.FB_CONFIG||{},V='10.14.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const [app,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+const fa=app.initializeApp(FBC),auth=au.getAuth(fa),db=fs.getFirestore(fa);
+let CFG={},CHARS=[],SCENES=[];
+const say=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='msg '+(ok?'ok':'bad');if(ok)setTimeout(()=>{if(e.textContent===t)e.textContent=''},5000)};
+const errText=e=>/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'沒有權限：這個帳號不是遊戲管理者。':'儲存失敗：'+(e&&e.message||e);
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-p]').forEach(s=>s.classList.toggle('hidden',s.dataset.p!==b.dataset.t))});
+
+/* ---------- auth ---------- */
+$('bIn').onclick=async()=>{try{await au.signInWithPopup(auth,new au.GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(e.code||''))alert('登入失敗：'+(e.code||e.message))}};
+$('bOut').onclick=()=>au.signOut(auth);
+au.onAuthStateChanged(auth,u=>{$('who').textContent=u?u.email:'尚未登入';$('bIn').classList.toggle('hidden',!!u);$('bOut').classList.toggle('hidden',!u);$('fs').disabled=!u;$('lock').classList.toggle('hidden',!!u)});
+
+/* ---------- load ---------- */
+async function loadAll(){try{const [g,c,s]=await Promise.all([fs.getDoc(fs.doc(db,'config','game')),fs.getDocs(fs.collection(db,'chars')),fs.getDocs(fs.collection(db,'scenes'))]);
+ CFG=g.exists()?g.data():{};CHARS=c.docs.map(d=>({...d.data(),id:d.id}));SCENES=s.docs.map(d=>({...d.data(),id:d.id}))}catch(e){console.warn(e);$('lock').insertAdjacentHTML('beforeend','<br>（目前讀不到雲端設定，表單顯示的是預設值。）')}
+ renderDiff();renderSems();renderProfs();renderChars();renderScenes()}
+
+/* ---------- 難度 ---------- */
+function renderDiff(){const d=CFG.diff||{};$('diffGrid').innerHTML=DIFF_UI.map(([k,l,mi,ma,st,h])=>{let v=k==='skSem1'?(d.skSem!=null?d.skSem+1:''):d[k];return`<label class="f">${l}<input type="number" data-k="${k}" min="${mi}" max="${ma}" step="${st}" value="${v??''}" placeholder="${k==='skSem1'?DEF_D.skSem+1:DEF_D[k]}"><small>${h}</small></label>`}).join('')}
+$('bDiffReset').onclick=()=>{$('diffGrid').querySelectorAll('input').forEach(i=>i.value='')};
+$('bDiffSave').onclick=async()=>{const o={};for(const i of $('diffGrid').querySelectorAll('input')){if(i.value==='')continue;let v=+i.value;if(!Number.isFinite(v)||v<+i.min||v>+i.max){say('mDiff','「'+i.parentElement.firstChild.textContent+'」要在 '+i.min+'～'+i.max+' 之間');i.focus();return}
+  if(i.dataset.k==='skSem1')o.skSem=Math.round(v)-1;else o[i.dataset.k]=v}
+ try{await fs.setDoc(fs.doc(db,'config','game'),{diff:o,at:fs.serverTimestamp()},{merge:true});CFG.diff=o;say('mDiff','已儲存！玩家重新打開遊戲就會套用。',1)}catch(e){say('mDiff',errText(e))}};
+
+/* ---------- 關卡 ---------- */
+const bgOpts=sel=>Object.entries(BG_NAMES).map(([k,n])=>`<option value="${k}"${k===sel?' selected':''}>${n}</option>`).join('')+SCENES.filter(s=>s.img).map(s=>{const k='x'+String(s.id).replace(/[^a-zA-Z0-9]/g,'').slice(0,20);return`<option value="${k}"${k===sel?' selected':''}>★ ${esc(s.name||k)}</option>`}).join('');
+const profName=i=>{const p=((CFG.profs||[])[i])||{},d=DEF_PROF[i];return(p.dept||d.dept)+' '+(p.name||d.name)};
+const bossOpts=(b,p)=>`<option value="gboss"${b==='gboss'?' selected':''}>警衛王伯</option>`+DEF_PROF.map((_,i)=>`<option value="prof${i}"${b==='prof'&&p===i?' selected':''}>${esc(profName(i))}</option>`).join('')+`<option value="principal"${b==='principal'?' selected':''}>校長</option>`;
+function renderSems(){const cs=CFG.sems||[];$('semList').innerHTML=DEF_SEMS.map((d,i)=>{const o={...d,...(cs[i]||{})};const free=o.boss!=='prof';
+ return`<div class="sem" data-i="${i}"><h3><b>第 ${i+1} 關</b>${esc(d.t)}</h3><div class="grid">
+ <label class="f">學期名稱<input type="text" data-k="t" maxlength="10" value="${esc(o.t)}"></label>
+ <label class="f">地點<input type="text" data-k="loc" maxlength="20" value="${esc(o.loc)}"></label>
+ <label class="f">背景場景<select data-k="bg">${bgOpts(o.bg)}</select></label>
+ <label class="f">魔王<select data-k="boss">${bossOpts(o.boss,o.p)}</select></label>
+ <label class="f fr${free?'':' hidden'}">課名<input type="text" data-k="course" maxlength="16" value="${esc(o.course||'')}"></label>
+ <label class="f fr${free?'':' hidden'}">魔王稱號<input type="text" data-k="teacher" maxlength="16" value="${esc(o.teacher||'')}"></label>
+ <label class="f fr${free?'':' hidden'}" style="grid-column:1/-1">開場說明<textarea data-k="desc" maxlength="60">${esc(o.desc||'')}</textarea></label></div></div>`}).join('');
+ $('semList').querySelectorAll('select[data-k=boss]').forEach(s=>s.onchange=()=>{const free=!s.value.startsWith('prof'),box=s.closest('.sem');box.querySelectorAll('.fr').forEach(e=>e.classList.toggle('hidden',!free));
+  if(free){const dd=s.value==='principal'?DEF_SEMS[7]:DEF_SEMS[0];box.querySelectorAll('.fr [data-k]').forEach(e=>{if(!e.value)e.value=dd[e.dataset.k]||''})}})}
+$('bSemsReset').onclick=()=>{CFG.sems=[];renderSems();say('mSems','已還原成預設（按儲存才會生效）',1)};
+$('bSemsSave').onclick=async()=>{const out=[];for(const box of $('semList').querySelectorAll('.sem')){const o={};box.querySelectorAll('[data-k]').forEach(e=>{o[e.dataset.k]=e.value.trim()});
+  if(!o.t){say('mSems','第 '+(+box.dataset.i+1)+' 關的學期名稱不能空白');return}
+  if(o.boss.startsWith('prof')){o.p=+o.boss.slice(4);o.boss='prof';delete o.course;delete o.teacher;delete o.desc}out.push(o)}
+ try{await fs.setDoc(fs.doc(db,'config','game'),{sems:out,at:fs.serverTimestamp()},{merge:true});CFG.sems=out;say('mSems','已儲存！',1)}catch(e){say('mSems',errText(e))}};
+
+/* ---------- 老師 ---------- */
+function renderProfs(){const cp=CFG.profs||[];$('profList').innerHTML=DEF_PROF.map((d,i)=>{const o={...d,...(cp[i]||{})};return`<div class="sem" data-i="${i}"><h3><img src="assets/${d.img}.png" alt="" style="height:40px">${esc(d.dept+' '+d.name)}</h3><div class="grid">
+ <label class="f">系名<input type="text" data-k="dept" maxlength="8" value="${esc(o.dept)}"></label><label class="f">姓名<input type="text" data-k="name" maxlength="10" value="${esc(o.name)}"></label>
+ <label class="f">課名<input type="text" data-k="course" maxlength="16" value="${esc(o.course)}"></label><label class="f" style="grid-column:1/-1">出場台詞<input type="text" data-k="line" maxlength="40" value="${esc(o.line)}"></label></div></div>`}).join('')}
+$('bProfsReset').onclick=()=>{CFG.profs=[];renderProfs();say('mProfs','已還原成預設（按儲存才會生效）',1)};
+$('bProfsSave').onclick=async()=>{const out=[];for(const box of $('profList').querySelectorAll('.sem')){const o={};box.querySelectorAll('[data-k]').forEach(e=>{o[e.dataset.k]=e.value.trim()});if(!o.name||!o.dept){say('mProfs','老師的系名和姓名不能空白');return}out.push(o)}
+ try{await fs.setDoc(fs.doc(db,'config','game'),{profs:out,at:fs.serverTimestamp()},{merge:true});CFG.profs=out;renderSems();say('mProfs','已儲存！',1)}catch(e){say('mProfs',errText(e))}};
+
+/* ---------- 圖片處理 ---------- */
+const readImg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>no(new Error('讀不到這張圖'));i.src=u});
+function trimSprite(img,maxH){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d');g.drawImage(img,0,0);
+ const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)throw new Error('這張圖是全透明的');const w=x1-x0+1,h=y1-y0+1,s=Math.min(1,maxH/h),o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*s));o.height=Math.max(1,Math.round(h*s));
+ const og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(c,x0,y0,w,h,0,0,o.width,o.height);const opaque=d.every((v,i)=>i%4!==3||v>250);return{url:o.toDataURL('image/png'),opaque}}
+function coverBg(img){const o=document.createElement('canvas');o.width=960;o.height=540;const g=o.getContext('2d'),r=Math.max(960/img.naturalWidth,540/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;
+ g.imageSmoothingQuality='high';g.drawImage(img,(960-w)/2,(540-h)/2,w,h);let q=.85,u=o.toDataURL('image/jpeg',q);while(u.length>700000&&q>.4){q-=.1;u=o.toDataURL('image/jpeg',q)}return u}
+
+/* ---------- 角色 ---------- */
+const FR_NAMES=[['idle','待機（必填）'],['attack','攻擊'],['special','必殺'],['run','跑步']];let IMGS={};
+$('drops').innerHTML=FR_NAMES.map(([k,n])=>`<label class="drop" id="d_${k}"><b>${n}</b><span>點這裡選 PNG</span><input type="file" accept="image/png,image/webp" data-f="${k}"></label>`).join('');
+$('drops').querySelectorAll('input').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0],k=inp.dataset.f,box=$('d_'+k);if(!f)return;
+ try{const r=trimSprite(await readImg(f),170);IMGS[k]=r.url;box.querySelector('span').innerHTML=`<img src="${r.url}" alt="">`+(r.opaque?'<br><small style="color:#c62f3a">這張圖好像沒有去背</small>':'')}catch(e){say('mChar',e.message)}});
+for(let i=1;i<=8;i++)$('cMin').insertAdjacentHTML('beforeend',`<option value="${i}">第 ${i} 關</option>`);
+function syncType(){const pl=$('cType').value==='player';document.querySelectorAll('.pOnly').forEach(e=>e.classList.toggle('hidden',!pl));document.querySelectorAll('.eOnly').forEach(e=>e.classList.toggle('hidden',pl));
+ $('cBeh').innerHTML=Object.entries(pl?BEH:BASE).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');syncBeh()}
+function syncBeh(){const pl=$('cType').value==='player',k=$('cBeh').value;if(pl){const d=BEH_DEF[k];$('cBehHelp').textContent=BEH_HELP[k];$('cHp').min=40;$('cHp').max=250;$('cHpHelp').textContent='40～250，原有角色 95～120';$('cHp').value=d.hp;$('cAtk').value=d.atk;$('cSpd').value=d.spd;$('cSp').placeholder=d.sp;$('cSk').placeholder=d.sk}
+ else{const d=BASE_DEF[k];$('cBehHelp').textContent='動作和攻擊方式跟這種小兵一樣';$('cHp').min=10;$('cHp').max=400;$('cHpHelp').textContent='10～400，原有小兵 32～62（之後每關還會變多）';$('cHp').value=d.hp;$('cDmg').value=d.dmg;$('cESpd').value=d.spd;$('cH').value=d.h;$('cPts').value=d.pts}}
+$('cType').onchange=syncType;$('cBeh').onchange=syncBeh;syncType();
+const inRange=(id,name)=>{const e=$(id),v=+e.value;if(e.value===''||!Number.isFinite(v)||v<+e.min||v>+e.max){say('mChar',name+'要在 '+e.min+'～'+e.max+' 之間');e.focus();return null}return v};
+$('bCharAdd').onclick=async()=>{const pl=$('cType').value==='player',name=$('cName').value.trim();
+ if(!name){say('mChar','請填名稱');$('cName').focus();return}if(!IMGS.idle){say('mChar','請至少上傳「待機」圖');return}
+ if(pl&&!$('cDept').value.trim()){say('mChar','請填科系');$('cDept').focus();return}
+ if(pl&&CHARS.filter(c=>c.type==='player'&&c.on!==false).length>=4){say('mChar','可選角色最多同時啟用 4 個，請先停用一個');return}
+ const o={type:pl?'player':'enemy',name,flip:$('cFlip').value==='1',on:true,img:{...IMGS},at:fs.serverTimestamp()};
+ if(pl){const hp=inRange('cHp','血量'),atk=inRange('cAtk','攻擊力'),spd=inRange('cSpd','移動速度');if(hp==null||atk==null||spd==null)return;const b=$('cBeh').value;
+  Object.assign(o,{dept:$('cDept').value.trim(),beh:b,hp,atk,spd,sp:$('cSp').value.trim()||BEH_DEF[b].sp,sk:$('cSk').value.trim()||BEH_DEF[b].sk,desc:$('cDesc').value.trim()})}
+ else{const hp=inRange('cHp','血量'),dmg=inRange('cDmg','攻擊力'),spd=inRange('cESpd','移動速度'),h=inRange('cH','身高'),pts=inRange('cPts','得分');if([hp,dmg,spd,h,pts].includes(null))return;
+  Object.assign(o,{base:$('cBeh').value,hp,dmg,spd,h,pts,minSem:+$('cMin').value,w:+$('cW').value})}
+ const size=JSON.stringify(o).length;if(size>950000){say('mChar','圖片太大了（全部加起來要小於約 900KB），請把圖縮小一點再試');return}
+ const id=Date.now().toString(36);$('bCharAdd').disabled=true;
+ try{await fs.setDoc(fs.doc(db,'chars',id),o);CHARS.push({...o,id});renderChars();IMGS={};$('drops').querySelectorAll('.drop').forEach((b,i)=>b.querySelector('span').textContent='點這裡選 PNG');$('drops').querySelectorAll('input').forEach(i=>i.value='');$('cName').value='';$('cDept').value='';$('cDesc').value='';$('cSp').value='';$('cSk').value='';
+  say('mChar','已新增「'+name+'」！玩家重新打開遊戲就會看到。',1)}catch(e){say('mChar',errText(e))}finally{$('bCharAdd').disabled=false}};
+function renderChars(){const L=$('charList');if(!CHARS.length){L.innerHTML='<p class="help">還沒有新增任何角色。</p>';return}
+ L.innerHTML=CHARS.slice().sort((a,b)=>a.id<b.id?-1:1).map(c=>`<div class="item" data-id="${esc(c.id)}"><img src="${c.img&&c.img.idle||''}" alt=""><div class="t"><b>${esc(c.name)}${c.type==='player'?'<span class="tag">可選角色</span>':'<span class="tag">小兵</span>'}${c.on===false?'<span class="tag off">已停用</span>':''}</b>
+  <small>${c.type==='player'?esc((c.dept||'')+'｜招式範本：'+(BEH[c.beh]||'')+'｜血量 '+c.hp+'、攻擊 '+c.atk):esc((BASE[c.base]||'')+'｜血量 '+c.hp+'、攻擊 '+c.dmg+'｜第 '+c.minSem+' 關起出現')}</small></div>
+  <button class="btn sm ghost" type="button" data-a="tog">${c.on===false?'啟用':'停用'}</button><button class="btn sm danger" type="button" data-a="del">刪除</button></div>`).join('')}
+$('charList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,c=CHARS.find(x=>x.id===id);if(!c)return;
+ try{if(b.dataset.a==='del'){if(!confirm('確定要刪除「'+c.name+'」嗎？刪除後無法復原。'))return;await fs.deleteDoc(fs.doc(db,'chars',id));CHARS=CHARS.filter(x=>x!==c)}
+  else{const on=c.on===false;if(on&&c.type==='player'&&CHARS.filter(x=>x.type==='player'&&x.on!==false).length>=4){alert('可選角色最多同時啟用 4 個');return}await fs.updateDoc(fs.doc(db,'chars',id),{on});c.on=on}renderChars()}catch(err){alert(errText(err))}};
+
+/* ---------- 場景 ---------- */
+let BGIMG=null;
+const syncLines=()=>{const a=+$('sF0').value,b=+$('sF1').value;$('sF0v').textContent=a;$('sF1v').textContent=b;$('sL0').style.top=(a/540*100)+'%';$('sL1').style.top=(b/540*100)+'%'};
+$('sF0').oninput=syncLines;$('sF1').oninput=syncLines;syncLines();
+$('sFile').onchange=async()=>{const f=$('sFile').files[0];if(!f)return;try{BGIMG=coverBg(await readImg(f));$('sPrev').style.backgroundImage=`url("${BGIMG}")`;$('sDrop').querySelector('span').textContent=f.name}catch(e){say('mScene',e.message)}};
+$('bSceneAdd').onclick=async()=>{const name=$('sName').value.trim(),a=+$('sF0').value,b=+$('sF1').value;if(!name){say('mScene','請填場景名稱');$('sName').focus();return}if(!BGIMG){say('mScene','請先選擇背景圖');return}
+ if(b-a<40){say('mScene','地面下緣要比上緣低至少 40');return}
+ const id=Date.now().toString(36),o={name,img:BGIMG,floor:[a,b],at:fs.serverTimestamp()};$('bSceneAdd').disabled=true;
+ try{await fs.setDoc(fs.doc(db,'scenes',id),o);SCENES.push({...o,id});renderScenes();renderSems();BGIMG=null;$('sPrev').style.backgroundImage='';$('sName').value='';$('sFile').value='';say('mScene','已新增！到「關卡內容」選這個場景。',1)}catch(e){say('mScene',errText(e))}finally{$('bSceneAdd').disabled=false}};
+function renderScenes(){const L=$('sceneList');if(!SCENES.length){L.innerHTML='<p class="help">還沒有新增任何場景。</p>';return}
+ L.innerHTML=SCENES.map(s=>`<div class="item" data-id="${esc(s.id)}"><img src="${s.img||''}" alt="" style="width:96px;object-fit:cover"><div class="t"><b>${esc(s.name)}</b><small>地面 ${s.floor&&s.floor[0]}～${s.floor&&s.floor[1]}</small></div><button class="btn sm danger" type="button" data-a="del">刪除</button></div>`).join('')}
+$('sceneList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.item').dataset.id,s=SCENES.find(x=>x.id===id);if(!s)return;
+ if(!confirm('確定要刪除場景「'+s.name+'」嗎？用到它的關卡會自動改回原本的背景。'))return;
+ try{await fs.deleteDoc(fs.doc(db,'scenes',id));SCENES=SCENES.filter(x=>x!==s);renderScenes();renderSems()}catch(err){alert(errText(err))}};
+
+loadAll();
+</script>
+</body>
+</html>
